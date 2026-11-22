@@ -61,3 +61,7 @@ The latest **offline luxury visual pass** is under [`offline/v0.4/`](offline/v0.
 [`offline/v0.5/`](offline/v0.5/README.md) retains the approved luxury offline UI while adding stable server UUID mapping, a local-only revision journal, explicit catalog reconciliation, and an opt-in HTTPS adapter that **does not make automatic requests**. `server/database/002_collection_v2.sql` and `server/public/api/v2/` add an authenticated, idempotent **initial-import-only** endpoint for complete humidors, provenance events and advanced reviews.
 
 This is **not a deployed backend or live device sync**. Verified catalog, account/security setup, MariaDB integration tests, replay/conflict resolution, React/Capacitor consolidation and physical-device qualification remain required. See [`docs/BACKEND_READY_V05.md`](docs/BACKEND_READY_V05.md).
+
+## Atelier V0.6 — Four offline luxury themes
+
+The latest self-contained mobile/PWA prototype is [`offline/v0.6/`](offline/v0.6/README.md). It offers four selectable, locally saved finishes: **Cigario Earth (original default)**, **Leather Black**, **Marble White** (**white, cream, brushed luxury gold, carbon-graphite dark grey**), and **Tobacco Leather Brown**. Theme changes preserve the collection and use no external services. Read [the semantic theme contract](offline/v0.6/docs/THEME_SYSTEM.md) and [validation record](offline/v0.6/qa/VALIDATION_V06.md). The production React/Capacitor app still requires porting and physical-device testing.

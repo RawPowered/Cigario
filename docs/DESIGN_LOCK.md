@@ -45,3 +45,7 @@ These are **implementation samples approximated from the approved raster**, not 
 A UI change is blocked if it replaces dark green/ivory/copper, removes a core screen, changes the bottom navigation model, or noticeably alters the reference's information hierarchy. Use screenshots of iPhone and Android target viewports, compare with CEO-approved reference, document deliberate deviations in a design decision record.
 
 No arbitrary light-mode conversion or dramatic rebrand. Accessibility fixes are permitted but must stay visually coherent.
+
+## Atelier V0.6 theme addendum (user-approved)
+
+The Earth original remains the CEO-approved **default and visual baseline**. Three **explicitly approved user-selectable alternative materials** are added without redesigning screens or altering behavior: Leather Black, Marble White (white, cream, brushed luxury gold, carbon-graphite grey), and Tobacco Leather Brown. The earlier prohibition on arbitrary light-mode conversions still applies to Earth; Marble White is an intentional, separately qualified light theme. See [the four-theme contract](../offline/v0.6/docs/THEME_SYSTEM.md). UI changes must not distort cigar images or affect inventory history.
