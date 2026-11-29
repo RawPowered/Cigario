@@ -3,7 +3,9 @@ from PIL import Image, ImageDraw, ImageFilter
 import numpy as np, random, json, re
 base=Path(__file__).parent
 assets=base/'assets';assets.mkdir(exist_ok=True)
-master=Image.open(base/'design'/'icon-original.png').convert('RGB')
+source=base/'design'/'icon-original.png'
+if not source.is_file(): source=assets/'app-icon.png' # Optimized repository fallback
+master=Image.open(source).convert('RGB')
 for sz,name in [(512,'app-icon.png'),(192,'app-icon-192.png'),(180,'apple-touch-icon.png')]:
  im=master.resize((sz,sz),Image.Resampling.LANCZOS)
  im.save(assets/name,optimize=True)
