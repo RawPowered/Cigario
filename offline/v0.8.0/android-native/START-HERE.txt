@@ -1,0 +1,10 @@
+CIGARIO ATELIER V0.8.0 — FIXED FOOTER + SMOOTH NAVIGATION + LUXURY TEXTURES
+
+1. Extract this whole ZIP to D:\SCRIPTS\Cigario (or a short directory).
+2. Run BUILD-APP.cmd to create the APK with your already-working Android Studio SDK.
+3. APK-OUTPUT\Cigario-Atelier-0.8.0-72-debug.apk is the expected output.
+4. Run CONNECTED-TEST.cmd if one USB-debugging Android phone is attached.
+5. Send BUILD-LOG.txt + TEST-LOG.txt and screenshot if anything looks incorrect.
+
+We kept the original app ID, so update over 0.7.1 without uninstalling when signing matches.
+All catalog and inventory data remain offline.

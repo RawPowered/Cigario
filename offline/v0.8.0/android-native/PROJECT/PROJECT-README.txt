@@ -1,0 +1,14 @@
+CIGARIO ATELIER DEV / ANDROID GRADLE SOURCE
+
+This is an actual Android Gradle Java/WebView project for Cigario v0.7 UI.
+It loads local assets through a first-party WebViewClient onto a secure HTTPS synthetic origin.
+It DOES NOT use the experimental SDK-free APK builder.
+No INTERNET permission, remote fonts, cloud accounts, AI services or telemetry.
+
+For Windows: start with BUILD-APP.cmd in the parent kit folder.
+Open this PROJECT folder in Android Studio to edit native or web code.
+The first Gradle build downloads plugin/build dependencies; the app itself runs offline.
+
+Local inventory stays on the device. If you uninstall, the local data is lost unless
+exported via Account > Import / Export / Backup first.
+The app id app.cigario.atelier.dev is intentionally distinct from prior experimental APKs.

@@ -73,3 +73,7 @@ The newest prototype is [`offline/v0.7/`](offline/v0.7/README.md): four protecte
 ## Atelier V0.7.2 — Android mobile UX and corrected footer
 
 The complete [V0.7.2 mobile source](offline/v0.7.2/README.md) includes the conventional native Android Gradle project, a compact anchored navigation dock, view transitions, keyboard-safe editing, and rich leather/tobacco-leaf textures. See [QA](offline/v0.7.2/QA.md). **A Windows debug APK must still be compiled and tested on hardware.**
+
+## Atelier V0.8.0 — Luxury Experience Foundation
+
+[Source and Windows Android project](offline/v0.8.0/README.md) · journal paper interface, marble material, text-size/reading controls and simplified motion. The formal [build specification](offline/v0.8.0/android-native/PROJECT/docs/ATELIER_V080_BUILD_SPEC.md) separates delivered V0.8.0 work from the future StPageFlip and 3D humidor stages. Local Android compilation remains pending.

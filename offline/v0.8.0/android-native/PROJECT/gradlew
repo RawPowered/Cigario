@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+: "${JAVA_HOME:=}"
+if [ -n "$JAVA_HOME" ]; then JAVA="$JAVA_HOME/bin/java"; else JAVA=java; fi
+if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then echo 'Gradle wrapper JAR missing. See the Windows build kit.' >&2; exit 1; fi
+exec "$JAVA" -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain "$@"

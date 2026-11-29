@@ -1,0 +1,48 @@
+/* Cigario Atelier V0.7 - executive material / motion system. Offline, GPU-conscious. */
+:root{--atelier-motion:195ms;--atelier-ease:cubic-bezier(.19,1,.27,1)}
+html{-webkit-text-size-adjust:100%}
+body{overscroll-behavior-y:none}
+/* Four discreet 192px tiling materials; images never filter or recolor cigar photography. */
+html[data-cigario-theme='earth'] #app{background-image:linear-gradient(150deg,rgba(12,31,18,.27),rgba(11,22,15,.46)),url('../assets/texture-earth.webp');background-size:cover,192px 192px}
+html[data-cigario-theme='leather-black'] #app{background-image:linear-gradient(150deg,rgba(9,10,10,.42),rgba(3,4,4,.70)),url('../assets/texture-leather-black.webp');background-size:cover,192px 192px}
+html[data-cigario-theme='marble-white'] #app{background-image:linear-gradient(155deg,rgba(255,254,252,.67),rgba(239,234,225,.63)),url('../assets/texture-marble-white.webp');background-size:cover,192px 192px}
+html[data-cigario-theme='tobacco-brown'] #app{background-image:linear-gradient(150deg,rgba(35,18,11,.46),rgba(19,10,7,.62)),url('../assets/texture-tobacco-brown.webp');background-size:cover,192px 192px}
+/* Tiny reveal motion; only screen navigation receives motion-enter. No search typing re-animation. */
+.page.motion-forward{animation:atelier-forward var(--atelier-motion) var(--atelier-ease) both}
+.page.motion-back{animation:atelier-back var(--atelier-motion) var(--atelier-ease) both}
+.page.motion-tab{animation:atelier-tab 170ms var(--atelier-ease) both}
+.page.motion-forward .hero,.page.motion-back .hero{animation:atelier-image 280ms var(--atelier-ease) both}
+@keyframes atelier-forward{from{opacity:.68;transform:translate3d(10px,3px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes atelier-back{from{opacity:.68;transform:translate3d(-10px,2px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes atelier-tab{from{opacity:.75;transform:translate3d(0,6px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes atelier-image{from{filter:brightness(.88);transform:scale(1.014)}to{filter:brightness(1);transform:scale(1)}}
+/* Richer tactile accents without expensive backdrop filters or image effects. */
+.home-action,.result-card,.lot-card,.theme-card,.primary,.secondary,.icon-btn{transition:transform 135ms ease,box-shadow 160ms ease,border-color 160ms ease}
+.home-action:active,.result-card:active,.lot-card:active,.theme-card:active,.primary:active,.secondary:active,.icon-btn:active{transform:scale(.985)}
+@media(hover:hover){.result-card:hover,.lot-card:hover,.home-action:hover{transform:translateY(-2px);box-shadow:0 13px 29px rgba(0,0,0,.18)}}
+.primary{position:relative;isolation:isolate;overflow:hidden}
+.primary::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(125deg,transparent 12%,rgba(255,228,172,.09) 44%,transparent 72%);opacity:.8}
+html[data-cigario-theme='marble-white'] .primary::after{background:linear-gradient(125deg,transparent,rgba(236,198,126,.12),transparent)}
+html[data-cigario-theme='leather-black'] .logo-mark,html[data-cigario-theme='tobacco-brown'] .logo-mark{background-image:url('../assets/texture-brushed-gold.webp'),linear-gradient(120deg,#1f271d,#121a14);background-blend-mode:soft-light,normal}
+/* Material surfaces, lightly embossed. Avoid texture on controls with entered data. */
+html[data-cigario-theme='leather-black'] .humidor-summary,html[data-cigario-theme='leather-black'] .humidor-card{background-image:linear-gradient(155deg,rgba(18,18,18,.64),rgba(16,16,16,.84)),url('../assets/texture-leather-black.webp');background-size:cover,192px}
+html[data-cigario-theme='tobacco-brown'] .humidor-summary,html[data-cigario-theme='tobacco-brown'] .humidor-card{background-image:linear-gradient(155deg,rgba(77,42,24,.74),rgba(48,26,18,.89)),url('../assets/texture-tobacco-brown.webp');background-size:cover,192px}
+html[data-cigario-theme='marble-white'] .humidor-summary,html[data-cigario-theme='marble-white'] .humidor-card{background-image:linear-gradient(145deg,rgba(255,255,255,.92),rgba(246,241,232,.9)),url('../assets/texture-marble-white.webp');background-size:cover,192px}
+html[data-cigario-theme='earth'] .humidor-summary{background-image:linear-gradient(140deg,rgba(33,62,40,.87),rgba(18,35,24,.96)),url('../assets/texture-earth.webp');background-size:cover,192px}
+/* Premium launch plate - shown while the first synchronous render is prepared. */
+.atelier-boot{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 36%,#213b2a,#0b1410 69%);color:#f8eee0;opacity:1;visibility:visible;transition:opacity 330ms ease,visibility 330ms ease;pointer-events:auto}
+.atelier-boot::before{content:'';position:absolute;inset:0;opacity:.24;background:url('../assets/texture-earth.webp') repeat;background-size:192px}
+.atelier-boot-inner{display:flex;flex-direction:column;align-items:center;position:relative;gap:15px;padding:28px;max-width:90vw}
+.atelier-boot-logo{width:108px;height:108px;border-radius:27px;box-shadow:0 20px 48px rgba(0,0,0,.36),0 0 0 1px rgba(232,185,113,.28);object-fit:cover}
+.atelier-boot-wordmark{font:normal 40px/1.1 Georgia,'Times New Roman',serif;letter-spacing:-1px}
+.atelier-boot-caption{font-size:10px;font-weight:600;letter-spacing:2.7px;color:#d8b987;text-align:center}
+.atelier-boot-rule{width:74px;height:1px;background:linear-gradient(90deg,transparent,#d6aa6f,transparent);margin-top:8px;transform-origin:center;animation:atelier-rule 550ms ease-out both}
+@keyframes atelier-rule{from{opacity:.2;transform:scaleX(.5)}to{opacity:1;transform:scaleX(1)}}
+.atelier-boot.ready{opacity:0;visibility:hidden;pointer-events:none}
+html[data-cigario-theme='leather-black'] .atelier-boot{background:radial-gradient(ellipse at 50% 36%,#2a2722,#0b0c0c 70%)}
+html[data-cigario-theme='tobacco-brown'] .atelier-boot{background:radial-gradient(ellipse at 50% 36%,#422920,#170d0a 70%)}
+html[data-cigario-theme='marble-white'] .atelier-boot{background:radial-gradient(ellipse at 50% 36%,#fffefb,#eae5db 74%);color:#303133}
+html[data-cigario-theme='marble-white'] .atelier-boot::before{background-image:url('../assets/texture-marble-white.webp');opacity:.36}
+html[data-cigario-theme='marble-white'] .atelier-boot-caption{color:#846b49}
+/* Every interaction remains instantaneous on reduced motion, slow device and battery saver. */
+@media(prefers-reduced-motion:reduce){.page.motion-forward,.page.motion-back,.page.motion-tab,.page .hero,.atelier-boot-rule{animation:none!important}.atelier-boot{transition:none!important}.home-action,.result-card,.lot-card,.theme-card,.primary,.secondary,.icon-btn{transition:none!important}}
