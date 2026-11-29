@@ -49,3 +49,7 @@ No arbitrary light-mode conversion or dramatic rebrand. Accessibility fixes are 
 ## Atelier V0.6 theme addendum (user-approved)
 
 The Earth original remains the CEO-approved **default and visual baseline**. Three **explicitly approved user-selectable alternative materials** are added without redesigning screens or altering behavior: Leather Black, Marble White (white, cream, brushed luxury gold, carbon-graphite grey), and Tobacco Leather Brown. The earlier prohibition on arbitrary light-mode conversions still applies to Earth; Marble White is an intentional, separately qualified light theme. See [the four-theme contract](../offline/v0.6/docs/THEME_SYSTEM.md). UI changes must not distort cigar images or affect inventory history.
+
+## Atelier V0.7 executive-finish addendum
+
+The four themes and original Earth default are preserved. Navigation-only motion, first-paint splash, procedural material textures, and a proposed embossed gold-leaf application icon are implemented in the offline V0.7 test shell. This does not replace the CEO-approved six-screen layout reference, and the new icon remains **subject to explicit final brand approval**. Never let animations delay data entry, block system reduced-motion preferences, recolor cigar photos or alter existing inventory data. See [`offline/v0.7/README.md`](../offline/v0.7/README.md).

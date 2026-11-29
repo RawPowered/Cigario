@@ -65,3 +65,7 @@ This is **not a deployed backend or live device sync**. Verified catalog, accoun
 ## Atelier V0.6 — Four offline luxury themes
 
 The latest self-contained mobile/PWA prototype is [`offline/v0.6/`](offline/v0.6/README.md). It offers four selectable, locally saved finishes: **Cigario Earth (original default)**, **Leather Black**, **Marble White** (**white, cream, brushed luxury gold, carbon-graphite dark grey**), and **Tobacco Leather Brown**. Theme changes preserve the collection and use no external services. Read [the semantic theme contract](offline/v0.6/docs/THEME_SYSTEM.md) and [validation record](offline/v0.6/qa/VALIDATION_V06.md). The production React/Capacitor app still requires porting and physical-device testing.
+
+## Atelier V0.7 — Executive Finish (offline test shell)
+
+The newest prototype is [`offline/v0.7/`](offline/v0.7/README.md): four protected Atelier finishes with a redesigned gold-leaf icon family, first-paint branded launch plate, responsive 170–195ms navigation motion, reduced-motion support, and lightweight material textures. Original offline data and backend-contract behavior are preserved. View [qualification evidence](offline/v0.7/qa/VALIDATION_V07.md). **The new icon is a proposed brand asset pending final CEO approval.** Signed native iOS/Android releases and physical-device performance certification are not claimed.
