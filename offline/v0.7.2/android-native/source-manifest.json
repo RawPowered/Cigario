@@ -1,0 +1,228 @@
+{
+  "sourceZipSha256": "6a0570d00ed0cb143eb5707a324da5e0f42eb86de98b5fdfb49f05d6e657fed7",
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "04ab0ffae6b0d367c8c9161ab29bd887962c66b36dcc6631353b92de0f33e108"
+    },
+    {
+      "path": "PROJECT-README.txt",
+      "sha256": "55ba35fb8fd416dd36430a731bfafdf05798c68d2894e14aa9dc92a5607a3387"
+    },
+    {
+      "path": "README.md",
+      "sha256": "122fc04091f93a40e98c629baf8f3a6af930e0cf3fae7ce6c86ce9fb242f8b89"
+    },
+    {
+      "path": "app/build.gradle",
+      "sha256": "27f30cf3972871d529859135057b9dac91817e00b133684260e69d583e44ab94"
+    },
+    {
+      "path": "app/src/main/AndroidManifest.xml",
+      "sha256": "a3a252ffd1b37b16be795604c11ba74455e376cdfd079a55f5a23f37c1cd1bf4"
+    },
+    {
+      "path": "app/src/main/assets/web/android/test_offline_logic.cjs",
+      "sha256": "cc6e3c107c0e9a9e3f8c357a1b505e017386f45b43e5dd3b6bb3f5225ee7557d"
+    },
+    {
+      "path": "app/src/main/assets/web/app.css",
+      "sha256": "199bd271e257111cb3745e42b47dbcbe83a406528c3b14a95a993697a844a3a3"
+    },
+    {
+      "path": "app/src/main/assets/web/app.js",
+      "sha256": "3a3fe8ed8413be781eb0482313f11f9c4ea0d4c9d9a16a542faae2a6ee050eb8"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/app-icon-192.png",
+      "sha256": "c0b3a33c7afe1c196d59a1adc84ecae010a97b77ee9e056bfbd45574ac6544bc"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/app-icon-maskable.png",
+      "sha256": "bbab62e9056ef163029b03a794b757974716560e65c53ea40d08c2c8bfd1e6b5"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/app-icon.png",
+      "sha256": "d54c2d2abe523598f6b146fac9a33b800d071f26ae9da0a4c85f68416e8c8b31"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/apple-touch-icon.png",
+      "sha256": "2dfcaee37e9bf81b254a109a42ea358c1714a713f1ef85062252645c04488e4f"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/brand-mark.webp",
+      "sha256": "2ffea2e64bda6600d8aac29e5fd9ba719455084169996ee8a11a68f280ee6251"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/catalog-unavailable.svg",
+      "sha256": "718c4b5357cf358f7b88bd26421fd18dfc0fc372baf930d15983306c99792287"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/hero-claro-thumb.webp",
+      "sha256": "343f46f68fb3c67b99febf82cc1bac39ea7d4aa18ebade7d83241b4eb1fa551f"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/hero-claro.webp",
+      "sha256": "38decefd0be2b035731bd54706c8c6ea123a779f59ffe58d0ad592c38b525645"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/hero-habano-thumb.webp",
+      "sha256": "6e8d96a6234175d4ed87d7186cd2f5decfc79b5cdd8d9b71091c421754c6e225"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/hero-habano.webp",
+      "sha256": "4413957bce7c543e4ca01e93d77214b3de3338388ebd35dc68df3e72202a0750"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/hero-maduro-thumb.webp",
+      "sha256": "1dd8beae944efb6dc50408e6ffc20b9adcd4bf1b839981427628c4d230b537ed"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/hero-maduro.webp",
+      "sha256": "32a64dd62694dfda41071036f0961370f34f89b5e29e8960b44a4c72944be103"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/hero-review-thumb.webp",
+      "sha256": "1dd8beae944efb6dc50408e6ffc20b9adcd4bf1b839981427628c4d230b537ed"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/hero-review.webp",
+      "sha256": "32a64dd62694dfda41071036f0961370f34f89b5e29e8960b44a4c72944be103"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/texture-brushed-gold.webp",
+      "sha256": "944123bf16931a523e69e01612c4fa111d111a10219100e6fe7733a7837138ba"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/texture-earth.webp",
+      "sha256": "ca0343ec2eae381a44dfec4ae5927bcc716e6d800ff540ddbf96ca0e6c61deec"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/texture-leather-black.webp",
+      "sha256": "e95a9be70db59ef344d98e8728fb7317116b198a7e36ca5562252f22de227d56"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/texture-marble-white.webp",
+      "sha256": "6a56179f42f2b8ac6c345135a09db417673b0e91e7c54018c10be446da6ee91f"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/texture-real-black-leather.webp",
+      "sha256": "042449651da0cc271d21274601898e3e1005fb1bab2e1bdbfbdbd866e014e2aa"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/texture-real-earth-leaf.webp",
+      "sha256": "22eece0efb22409a565922734c77239913a79b9c1ee7f9d80d9ab4da75112b19"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/texture-real-tobacco-leaf.webp",
+      "sha256": "c19e610f5b97eb08a0c0a7072d02e8d2f867a5d8d0ceb100179db7845a338416"
+    },
+    {
+      "path": "app/src/main/assets/web/assets/texture-tobacco-brown.webp",
+      "sha256": "605cebd1c547ed16c3fdb7dfdd76439493bca7285ae7fa17c1e5a9b4b336cf23"
+    },
+    {
+      "path": "app/src/main/assets/web/index.html",
+      "sha256": "937655f9a94d8c5c43b689441440e5cbd7af2b1f53f0d81f31c6e7a9e7fd53ef"
+    },
+    {
+      "path": "app/src/main/assets/web/integration/client.js",
+      "sha256": "8757d063da8a39ec9acc349ea37c8c0d9b4b133b60cd35ba4401e3e42bdf96bb"
+    },
+    {
+      "path": "app/src/main/assets/web/integration/contract.js",
+      "sha256": "263b2da50f347221769af9a85a54f892bd4f8e6cb7e406cca680c5a0e5a9d60a"
+    },
+    {
+      "path": "app/src/main/assets/web/manifest.webmanifest",
+      "sha256": "d87e6d5f16cef37f999710355dea5ebf8841d7f9967e5d17d44eb78e7f49a6ac"
+    },
+    {
+      "path": "app/src/main/assets/web/qa/test_backend_contract.cjs",
+      "sha256": "affacd544302ef27476f0697d41dafef262509e922ea00c8250be4ce60bb7903"
+    },
+    {
+      "path": "app/src/main/assets/web/themes/atelier-effects.css",
+      "sha256": "d4c2aa602736ca734794f9f6d9e33c41ae582b68116d1d9f37af79b788f651d7"
+    },
+    {
+      "path": "app/src/main/assets/web/themes/atelier-mobile-v072.css",
+      "sha256": "da1eee139ad07fb6a1620d31851f10746dbaffeb97a7599b5ccbe1eb76b763cf"
+    },
+    {
+      "path": "app/src/main/assets/web/themes/engine.js",
+      "sha256": "ddd84a8e84cfd2c2e1376c4b76623aae9c712f5c3e61be21cc40ec197be35033"
+    },
+    {
+      "path": "app/src/main/assets/web/themes/themes.css",
+      "sha256": "c124ad71cbabb33feba88180c4b54b07e9d69ef5ddc0c08ac9f0a3665967f4fb"
+    },
+    {
+      "path": "app/src/main/java/app/cigario/atelier/dev/MainActivity.java",
+      "sha256": "4ffc06d2070376a1a115ebee891b6495dcae4268f255ec04b8280f488106a282"
+    },
+    {
+      "path": "app/src/main/res/drawable-nodpi/ic_launcher_foreground.png",
+      "sha256": "733236c5a59f594c09d498ffc1ea283ac8d71a9377265143e3bff6a50fbb68f9"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+      "sha256": "71d075c4d54517e946250f38df94c7d4fce6ba1af218c372511ed53f0b8f2ef3"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+      "sha256": "71d075c4d54517e946250f38df94c7d4fce6ba1af218c372511ed53f0b8f2ef3"
+    },
+    {
+      "path": "app/src/main/res/mipmap-nodpi/ic_launcher.png",
+      "sha256": "60418da9299c9481a18f48f852ba63551da55ec02b5412466a9980572fd09c33"
+    },
+    {
+      "path": "app/src/main/res/mipmap-nodpi/ic_launcher_round.png",
+      "sha256": "60418da9299c9481a18f48f852ba63551da55ec02b5412466a9980572fd09c33"
+    },
+    {
+      "path": "app/src/main/res/values/colors.xml",
+      "sha256": "e7cd7033484f352f3707d232536fef54f3ccb50c7efba1faecae002663bdbc62"
+    },
+    {
+      "path": "app/src/main/res/values/strings.xml",
+      "sha256": "d51cbc5a3eac6b40ce7761a8a6aa96dd33dd7c11112e6eaf321e783fa5e4a065"
+    },
+    {
+      "path": "app/src/main/res/values/styles.xml",
+      "sha256": "b83216f24cafe3f64b13058a279f2732032d1ab490cbde86344bece666fb4246"
+    },
+    {
+      "path": "app/src/main/res/xml/data_extraction_rules.xml",
+      "sha256": "09e5cf26d18437bf29da8d9d211bfcd55a16be99ec68bbaa72fa23fa08130b4b"
+    },
+    {
+      "path": "build.gradle",
+      "sha256": "048ecfefe09971849fc8c9326de9d0e8af7e50e371aed980e2e1617124bb969f"
+    },
+    {
+      "path": "gradle/wrapper/gradle-wrapper.properties",
+      "sha256": "c1df29f10948da4b8b37df2b5c6e7525b051f8e7088658efdaacd95858c0ecfd"
+    },
+    {
+      "path": "gradle.properties",
+      "sha256": "c23c9c9d05cd29c744ad6db0623af9c94af9e1302d26f44294925862199141c8"
+    },
+    {
+      "path": "gradlew",
+      "sha256": "1024f832b1943c80e1f573e09980e473d81a4fa497c6c4bb57bb9966f124b283"
+    },
+    {
+      "path": "gradlew.bat",
+      "sha256": "8cb7275354ba2a48cbad8ae9ec3e7176c0adb38cf1f19bcc47a7fb494cef50ad"
+    },
+    {
+      "path": "settings.gradle",
+      "sha256": "e67786af1d9dd18c0db7b8d2146cfe7e1b17bdbceda95084d140018818d44624"
+    }
+  ],
+  "version": "0.7.2",
+  "versionCode": 72,
+  "package": "app.cigario.atelier.dev"
+}

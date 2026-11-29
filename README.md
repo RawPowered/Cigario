@@ -69,3 +69,7 @@ The latest self-contained mobile/PWA prototype is [`offline/v0.6/`](offline/v0.6
 ## Atelier V0.7 — Executive Finish (offline test shell)
 
 The newest prototype is [`offline/v0.7/`](offline/v0.7/README.md): four protected Atelier finishes with a redesigned gold-leaf icon family, first-paint branded launch plate, responsive 170–195ms navigation motion, reduced-motion support, and lightweight material textures. Original offline data and backend-contract behavior are preserved. View [qualification evidence](offline/v0.7/qa/VALIDATION_V07.md). **The new icon is a proposed brand asset pending final CEO approval.** Signed native iOS/Android releases and physical-device performance certification are not claimed.
+
+## Atelier V0.7.2 — Android mobile UX and corrected footer
+
+The complete [V0.7.2 mobile source](offline/v0.7.2/README.md) includes the conventional native Android Gradle project, a compact anchored navigation dock, view transitions, keyboard-safe editing, and rich leather/tobacco-leaf textures. See [QA](offline/v0.7.2/QA.md). **A Windows debug APK must still be compiled and tested on hardware.**

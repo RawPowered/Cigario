@@ -1,0 +1,28 @@
+Cigario Atelier 0.7.1 - Windows build prerequisites
+
+OS: Windows 10/11 64-bit
+Android Studio: A version supporting Android Gradle Plugin 8.9.2
+Java: JDK 17+ (Android Studio bundled JBR normally works)
+SDK: Android SDK Platform API 35; Android Build Tools 35.0.0;
+     Android SDK Platform Tools with adb for USB installations
+Gradle: 8.11.1 (auto-provisioned by the wrapper on first build)
+
+Version basis (official Android documentation):
+https://developer.android.com/build/releases/agp-8-9-0-release-notes
+Android Gradle plugin 8.9 supports compileSdk 35 with Gradle 8.11.1.
+
+Verified Gradle wrapper JAR SHA256:
+2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046
+Wrapper is downloaded at first build from services.gradle.org,
+then hash-checked BEFORE Java executes it.
+
+Gradle distribution ZIP SHA256 in gradle-wrapper.properties:
+f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6
+
+If the first build cannot download dependencies:
+- Check firewall, VPN/proxy and Gradle repositories.
+- Reuse your working Android SDK/JDK from Thasit.
+- Open PROJECT in Android Studio and sync its Gradle project.
+- Do not download Gradle wrapper JAR from unknown websites.
+
+There is no backend server requirement for this offline prototype.

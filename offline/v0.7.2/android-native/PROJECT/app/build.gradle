@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'app.cigario.atelier.dev'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.cigario.atelier.dev'
+        minSdk 26
+        targetSdk 35
+        versionCode 72
+        versionName '0.7.2'
+    }
+    buildFeatures { buildConfig true }
+    buildTypes {
+        debug { debuggable true }
+        release { minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
