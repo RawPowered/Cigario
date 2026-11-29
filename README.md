@@ -77,3 +77,7 @@ The complete [V0.7.2 mobile source](offline/v0.7.2/README.md) includes the conve
 ## Atelier V0.8.0 — Luxury Experience Foundation
 
 [Source and Windows Android project](offline/v0.8.0/README.md) · journal paper interface, marble material, text-size/reading controls and simplified motion. The formal [build specification](offline/v0.8.0/android-native/PROJECT/docs/ATELIER_V080_BUILD_SPEC.md) separates delivered V0.8.0 work from the future StPageFlip and 3D humidor stages. Local Android compilation remains pending.
+
+## Atelier V0.8.1 — Offline Installation Vault & 3D Interactions
+
+[Source and Windows Gradle project](offline/v0.8.1/README.md) implement user-controlled portable .cigario collection files (optional AES-256-GCM passphrase), the Android system document saver, and opt-in interactive CSS 3D humidor with an always-available 2D fallback. Cigario has no network permission or live sync in this build. This is an experimental Android prototype awaiting physical validation.

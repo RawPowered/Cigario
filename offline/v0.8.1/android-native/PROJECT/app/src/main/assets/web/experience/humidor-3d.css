@@ -1,0 +1,40 @@
+/* Artistic 3D humidor with layered real perspective transforms. No WebGL/GPU loop, offline. */
+.c3d-gallery{margin:16px 0 20px;overflow:hidden;border:1px solid var(--gold-line, #91744a);border-radius:18px;background:radial-gradient(ellipse at 55% 30%,#695035bb,#0b100f 73%);color:#f9edd6;box-shadow:inset 0 1px 0 #d2ae7839,0 18px 42px #0005;position:relative}
+.c3d-gallery::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(125deg,transparent 0 18px,#ecc78b08 18px 19px);pointer-events:none}
+.c3d-gallery-header{padding:19px 18px 3px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:3}
+.c3d-overline{text-transform:uppercase;letter-spacing:.17em;font-size:10px;color:#e9c38c;font-weight:700}
+.c3d-gallery h2{font:26px/1.2 Georgia,serif;margin:5px 0 0;font-weight:400;color:#fae6c6}
+.c3d-gallery-header select{max-width:135px;background:#241a14;color:#f7e7ca;border:1px solid #a88256;padding:9px;border-radius:9px;font-size:12px}
+.c3d-stage{height:296px;position:relative;perspective:880px;perspective-origin:50% 54%;touch-action:none;outline-offset:-5px;cursor:grab;overflow:hidden}
+.c3d-stage:focus-visible{outline:2px solid #e8bd76}.c3d-gallery.is-dragging .c3d-stage{cursor:grabbing}
+.c3d-stage::after{content:'';position:absolute;bottom:10px;left:19%;width:62%;height:21px;border-radius:50%;background:#0007;filter:blur(13px);pointer-events:none}
+.c3d-world{--c3d-yaw:-18deg;--c3d-tilt:17deg;position:absolute;left:50%;top:51%;width:248px;height:156px;transform-style:preserve-3d;transform:translate(-50%,-50%) rotateX(var(--c3d-tilt)) rotateY(var(--c3d-yaw));transition:transform 260ms cubic-bezier(.17,.78,.25,1)}
+.c3d-gallery.is-dragging .c3d-world{transition:none}.c3d-wood{background:linear-gradient(126deg,#342016b0,#a26c38b0 46%,#321b13c8),url('../assets/texture-humidor-walnut.webp');background-size:cover,300px auto}
+.c3d-box{width:248px;height:156px;position:absolute;left:0;top:0;transform-style:preserve-3d}
+.c3d-floor{position:absolute;inset:5px;border:9px solid #8d5c32;border-radius:8px;box-shadow:inset 0 2px 8px #0009,0 2px 0 #dbaf78;background:linear-gradient(126deg,#452d21,#865733 48%,#2f2019);transform:translateZ(6px)}
+.c3d-panel{position:absolute;backface-visibility:visible;border:2px solid #a27547;box-shadow:inset 0 0 0 2px #f1bb7040,0 3px 8px #0006}
+.c3d-front{left:0;top:130px;width:248px;height:43px;transform-origin:top center;transform:rotateX(-90deg) translateY(-5px);border-radius:0 0 8px 8px}
+.c3d-back{left:0;top:-15px;width:248px;height:41px;transform-origin:bottom center;transform:rotateX(90deg);filter:brightness(.65)}
+.c3d-left,.c3d-right{width:156px;height:43px;left:-77px;top:67px;transform:rotateY(-90deg);filter:brightness(.78)}
+.c3d-right{left:169px;transform:rotateY(90deg);filter:brightness(.67)}
+.c3d-cigar{position:absolute;left:25px;width:201px;height:12px;border-radius:18px;background:linear-gradient(180deg,#3b1b0d,#9d5e31 23%,#ae7744 48%,#69381e 80%,#2e1409);box-shadow:inset 0 2px 1px #d49b6588,0 2px 4px #0009;transform:translateZ(17px)}
+.c3d-cigar::after{content:'';position:absolute;left:112px;top:-1px;width:18px;height:14px;background:linear-gradient(90deg,#ead096,#5b251c,#e4c183);border-left:2px solid #c69e59;border-right:2px solid #d9b878;border-radius:2px}
+.c3d-cigar:nth-of-type(1){top:21px}.c3d-cigar:nth-of-type(2){top:38px}.c3d-cigar:nth-of-type(3){top:55px}.c3d-cigar:nth-of-type(4){top:72px}.c3d-cigar:nth-of-type(5){top:89px}.c3d-cigar:nth-of-type(6){top:106px}
+.c3d-lid{position:absolute;inset:-3px;z-index:7;transform-style:preserve-3d;transform-origin:50% 2%;transform:translateZ(44px) rotateX(0deg);transition:transform 750ms cubic-bezier(.2,.74,.15,1);border:7px solid #a77c4d;border-radius:8px;box-shadow:0 13px 16px #0008,inset 0 0 0 2px #e8b26f}
+.c3d-gallery.is-open .c3d-lid{transform:translateZ(44px) rotateX(84deg)}
+.c3d-lid-crest{position:absolute;inset:26px;display:grid;place-items:center;align-content:center;gap:8px;border:1px solid #d6b1798a;box-shadow:inset 0 0 0 5px #3f211c77;background:#23151255;border-radius:3px;backface-visibility:hidden}
+.c3d-lid-crest span{font:30px Georgia,serif;color:#e8bc7e;text-shadow:0 2px 4px #000}.c3d-lid-crest small{color:#f2d7a2;letter-spacing:.25em;font-size:8px}
+.c3d-gallery-toolbar{padding:0 15px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative;z-index:8}
+.c3d-gallery-toolbar button{min-height:42px;background:#2e261f;color:#f7dfb4;border:1px solid #9a7850;border-radius:10px;font-size:12px;font-weight:700}
+.c3d-gallery-foot{display:flex;justify-content:space-between;gap:7px;padding:0 17px 17px;color:#e7cda6;font-size:11px;line-height:1.5}
+.c3d-gallery-foot strong{font-size:12px;color:#fff1d8}
+.c3d-2d-notice{padding:15px;border:1px solid var(--gold-line);border-radius:12px;color:var(--muted);font-size:12px;line-height:1.55;background:var(--forest2);margin:12px 0}
+html[data-cigario-theme='marble-white'] .c3d-gallery{background:radial-gradient(ellipse at center,#dfd7c9,#323b40 95%);border-color:#a88b61}
+html[data-cigario-theme='leather-black'] .c3d-gallery{background:radial-gradient(ellipse at 50% 45%,#353132,#090a0b 80%)}
+html[data-cigario-theme='tobacco-brown'] .c3d-gallery{background:radial-gradient(ellipse at 50% 46%,#704128,#130c0a 80%)}
+html[data-cigario-motion-preference='reduce'] .c3d-world,html[data-cigario-motion-preference='reduce'] .c3d-lid{transition:none!important}
+@media(prefers-reduced-motion:reduce){.c3d-world,.c3d-lid{transition:none!important}}
+@media(max-width:360px){.c3d-world{transform:translate(-50%,-50%) scale(.83) rotateX(var(--c3d-tilt)) rotateY(var(--c3d-yaw))}}
+/* Interior maker's crest becomes visible when the lid is open. */
+.c3d-lid-crest{backface-visibility:visible;transform:translateZ(-2px) rotateX(180deg);background:linear-gradient(135deg,#2f1b13aa,#5a3421dd);outline:3px double rgba(214,177,121,.4);outline-offset:4px}
+.c3d-lid-crest span{font-style:italic;letter-spacing:-.04em;text-shadow:0 1px 3px #0009}

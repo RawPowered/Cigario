@@ -1,0 +1,15 @@
+CIGARIO V0.8.1 DEVICE ACCEPTANCE
+
+[ ] Footer displays as a compact five-icon dock directly above the Android nav bar (no large empty region).
+[ ] Home screen can scroll to My Humidor; footer remains stationary.
+[ ] Navigate Discover -> Search -> Detail -> Add -> Humidor -> Journal; transitions are smooth and no screen becomes blank.
+[ ] Detail CTA remains visible immediately above the footer; Add form Save CTA does not overlap lower inputs.
+[ ] When on-screen keyboard opens, entries can scroll into view and remain writable.
+[ ] Leather Black shows subtle real black-leather grain; Tobacco Brown shows leaf venation; Earth and Marble preserve contrast.
+[ ] Switch each of 4 themes and relaunch app: preference persists.
+[ ] Existing v0.7.1 local inventory remains after update, assuming compatible signing key.
+[ ] Record adjustment, transfer, journal note; export JSON backup; check audit history.
+[ ] Android hardware Back returns to intended parent screen.
+[ ] Optional: Android Settings -> remove animations: test reduce-motion handling.
+
+Please send a screenshot and BUILD-LOG.txt / TEST-LOG.txt after the first build.
