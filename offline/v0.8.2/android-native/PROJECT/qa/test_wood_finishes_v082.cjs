@@ -28,6 +28,16 @@ test('no inventory writes',records.every(k=>k==='cigario.grand-studio.v1'));
 const app=fs.readFileSync(path.join(dir,'app.js'),'utf8');new Function(app);assertions++;
 test('app controls wired',app.includes('data-studio-wood')&&app.includes('grand-finish-humidor')&&app.includes('grand-stain-color'));
 test('vault still exports presentation',app.includes('presentation:window.CigarioGrandStudio?.get()'));
+const generator=require('../tools/generate-wood-grain.cjs');
+for(const id of Object.keys(generator.species)){
+ const asset='wood-grain-'+id+'.svg';
+ const expected=generator.generate(id);
+ const actual=fs.readFileSync(path.join(dir,'assets',asset),'utf8');
+ test('offline texture reproducibility: '+id,actual===expected);
+ test('SVG has no scripts or remote URL: '+id,actual.startsWith('<?xml ')&&!/<script|foreignObject|https?:\/\//i.test(actual.replace(/xmlns="http:\/\/www.w3.org\/2000\/svg"/g,'')));
+}
 const html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),sw=fs.readFileSync(path.join(dir,'service-worker.js'),'utf8');
 test('bundled styles',html.includes('experience/wood-finishes.css')&&sw.includes('experience/wood-finishes.css'));
+for(const id of Object.keys(generator.species))test('PWA precaches wood '+id,sw.includes('assets/wood-grain-'+id+'.svg'));
+const css=fs.readFileSync(path.join(dir,'experience/wood-finishes.css'),'utf8');for(const id of Object.keys(generator.species))test('CSS maps '+id,css.includes('wood-grain-'+id+'.svg'));
 console.log(JSON.stringify({status:'PASS',assertions,mode:'offline',stockWrites:0,source:'V0.8.2/Grand Humidor'}));
