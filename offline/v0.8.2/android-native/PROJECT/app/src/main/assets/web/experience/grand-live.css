@@ -28,3 +28,6 @@ html[data-cigario-theme="marble-white"] .grand-preview-switch button[aria-presse
 .grand-live-unavailable .grand-live-fallback{display:block}
 .grand-live-unavailable:before{display:none!important}
 .grand-live-unavailable .grand-live-top{position:relative;margin-top:6px}
+/* Without a graphics context, present artwork without dead door controls. */
+.grand-live-unavailable .grand-live-actions{display:none}
+.grand-live-unavailable .grand-live-fallback{max-height:355px;object-fit:cover;object-position:center}
