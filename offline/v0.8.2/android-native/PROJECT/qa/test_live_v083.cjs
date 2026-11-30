@@ -32,6 +32,7 @@ while(callbacks.length)callbacks.shift()();
 assert.ok(drawCalls>groups.length);
 api.unmount();assert.equal(api.isMounted(),false);assert.ok(destroyed>=groups.length);
 const sw=fs.readFileSync(path.join(dir,'service-worker.js'),'utf8'),html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),app=fs.readFileSync(path.join(dir,'app.js'),'utf8');
+const css=fs.readFileSync(path.join(dir,'experience/grand-live.css'),'utf8');assert.ok(css.includes('.grand-live-unavailable .grand-live-actions{display:none}'),'Dead buttons must be hidden when WebGL is unavailable');
 assert.ok(sw.includes('experience/grand-live.js')&&sw.includes('experience/grand-live.css'));assert.ok(html.includes('experience/grand-live.js')&&html.includes('experience/grand-live.css'));assert.ok(app.includes('data-cabinet-mode="live"')&&app.includes('grand-live-fallback'));
 assert.ok(!/fetch\(|XMLHttpRequest|https:\/\//.test(fs.readFileSync(path.join(dir,'experience/grand-live.js'),'utf8')));
 console.log(JSON.stringify({status:'PASS',checks:'3D geometry, 19 draw groups, hinges, orbit, styles, teardown, offline bundles',groups:groups.length,triangles,drawCalls,mode:'opt-in experimental'}));
