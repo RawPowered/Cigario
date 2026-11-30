@@ -38,6 +38,7 @@ const ASSETS=[
   "./experience/portable-vault.css",
   "./experience/portable-vault.js",
   "./experience/grand-studio.css",
+  "./experience/wood-finishes.css",
   "./experience/grand-studio.js",
   "./assets/grand-humidor-earth-concept.webp",
   "./assets/grand-humidor-leather-black-concept.webp",
