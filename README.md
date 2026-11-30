@@ -81,3 +81,7 @@ The complete [V0.7.2 mobile source](offline/v0.7.2/README.md) includes the conve
 ## Atelier V0.8.1 — Offline Installation Vault & 3D Interactions
 
 [Source and Windows Gradle project](offline/v0.8.1/README.md) implement user-controlled portable .cigario collection files (optional AES-256-GCM passphrase), the Android system document saver, and opt-in interactive CSS 3D humidor with an always-available 2D fallback. Cigario has no network permission or live sync in this build. This is an experimental Android prototype awaiting physical validation.
+
+## Atelier V0.8.2 — Grand Humidor quality-gated studio
+
+[Offline V0.8.2 source](offline/v0.8.2/README.md) brings cabinet customization, four theme-specific visual target posters, locally optimized cigar-cover photos and portable-file backup support, plus an offline GLB asset qualification tool. **Actual hinged-door photorealistic 3D is intentionally withheld until model licensing, structural and physical-device visual tests pass.** Windows Gradle source is included under `offline/v0.8.2/android-native/PROJECT/`; download the full standalone build ZIP from the Cigario project conversation.

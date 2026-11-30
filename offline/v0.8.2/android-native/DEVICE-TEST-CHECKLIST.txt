@@ -1,0 +1,14 @@
+CIGARIO ATELIER v0.8.2 — DEVICE TEST
+
+1. Export a v0.8.1 .cigario backup before upgrading; do not uninstall existing app unnecessarily.
+2. Build using BUILD-APP.cmd; keep APK-OUTPUT/BUILD-LOG.txt and TEST-LOG.txt.
+3. Run CONNECTED-TEST.cmd. Same Android app ID app.cigario.atelier.dev and build code 82.
+4. Open My Humidor: visually verify the Grand Humidor entry art is clearly described as a noninteractive visual target; stock ledger unchanged.
+5. Enter Grand Humidor Studio: select all four body finishes, glass, hardware, lighting, tray layout, wrapper and band selections.
+6. Close/relaunch: verify all settings persist and no internet is required.
+7. Use Camera app to take a picture; return to Cigario and choose that photo from device files as a cover.
+8. Save unencrypted .cigario; save password-protected .cigario. Confirm files exist in chosen location.
+9. Make a throwaway local change, restore protected file; verify humidors, history, journal, photo and cabinet settings.
+10. Verify 2D inventory remains accessible if 3D toggle is disabled. Actual photorealistic GLB 3D is NOT included in v0.8.2.
+11. Screenshots: portrait 360/390/430 logical widths if available, Earth/Leather Black/Marble White/Tobacco Brown.
+12. Report unexpected UI errors with DEVICE-LOGCAT.txt, BUILD-LOG.txt, TEST-LOG.txt and screenshots.

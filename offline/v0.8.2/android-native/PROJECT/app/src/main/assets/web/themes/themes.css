@@ -1,0 +1,174 @@
+/* Cigario Atelier V0.6: Four premium material systems, one layout, one immutable data model.
+   Earth deliberately has no global color overrides: its CEO-approved V0.5 appearance is baseline.
+   All themes use locally rendered CSS materials; photographs are never recolored. */
+html[data-cigario-theme='leather-black']{
+ color-scheme:dark;
+ --base:#121313;--base-deep:#0b0c0c;--forest:#242322;--forest2:#33302d;--forest3:#49433d;
+ --ivory:#f3ecdf;--ivory2:#e9dcc9;--ink:#28231f;--gold:#c6a574;--goldbright:#e6c38b;
+ --muted:#bdb7ab;--line:#776d5d;--gold-line:rgba(218,188,139,.45);--ink-line:rgba(67,48,26,.13);
+ --theme-shell:radial-gradient(ellipse 90% 38% at 60% -10%,rgba(99,89,70,.27),transparent 77%),linear-gradient(153deg,#1c1d1c,#0a0b0c 77%);
+ --theme-text:#f1e9dd;--theme-muted:#c5bdae;--theme-panel:#252421;--theme-panel-2:#34302b;
+ --theme-card:#f3ecdf;--theme-card-alt:#ebe1d2;--theme-card-text:#2d2923;
+ --theme-border:rgba(205,172,123,.37);--theme-metal:#d4b27d;
+ --theme-action:linear-gradient(140deg,#514b43,#201f1e 85%);
+ --theme-primary:linear-gradient(150deg,#4a4133,#28251f 76%);
+ --theme-welcome:linear-gradient(90deg,rgba(6,7,7,.96),rgba(14,15,14,.76) 52%,rgba(25,20,16,.40)),url('../assets/hero-review.webp') center/cover no-repeat;
+ --theme-surface-image:linear-gradient(110deg,rgba(238,215,167,.023),transparent 30%,rgba(238,215,167,.02) 55%,transparent 77%);
+ --theme-shadow:0 12px 29px #0007;
+ --theme-ring:rgba(218,188,139,.28);
+}
+html[data-cigario-theme='marble-white']{
+ color-scheme:light;
+ --base:#faf8f4;--base-deep:#eae7e1;--forest:#fffefb;--forest2:#f3ede3;--forest3:#e6dccd;
+ --ivory:#fffefb;--ivory2:#f2eadd;--ink:#2c2e30;--gold:#a47e45;--goldbright:#98703b;
+ --muted:#565b5c;--line:#bca98c;--gold-line:rgba(170,134,75,.45);--ink-line:rgba(54,56,57,.13);
+ --theme-shell:radial-gradient(ellipse 105% 37% at 65% -9%,rgba(222,205,175,.44),transparent 70%),repeating-linear-gradient(143deg,transparent 0 81px,rgba(83,83,83,.018) 82px,transparent 83px 175px),linear-gradient(160deg,#fcfbf7,#f0ede7 75%);
+ --theme-text:#2b2d2f;--theme-muted:#53585a;--theme-panel:#fffcf6;--theme-panel-2:#ede7dd;
+ --theme-card:#ffffff;--theme-card-alt:#f7f2e9;--theme-card-text:#2c2e30;
+ --theme-border:rgba(173,144,100,.38);--theme-metal:#a77f47;
+ --theme-action:linear-gradient(150deg,#fffefa,#eee7da 88%);
+ --theme-primary:linear-gradient(145deg,#393b3d,#202325 85%);
+ --theme-welcome:linear-gradient(90deg,rgba(33,35,36,.94),rgba(42,43,43,.72) 49%,rgba(29,29,26,.25)),url('../assets/hero-review.webp') center/cover no-repeat;
+ --theme-surface-image:linear-gradient(135deg,transparent 30%,rgba(100,92,83,.026) 30.5%,transparent 31%,transparent 70%,rgba(112,105,97,.021) 71%,transparent 71.5%);
+ --theme-shadow:0 9px 24px rgba(56,47,34,.105),0 1px 2px rgba(44,42,40,.045);
+ --theme-ring:rgba(173,132,70,.26);
+}
+html[data-cigario-theme='tobacco-brown']{
+ color-scheme:dark;
+ --base:#241611;--base-deep:#170e0b;--forest:#3d281f;--forest2:#56372a;--forest3:#6c4530;
+ --ivory:#f2e3ce;--ivory2:#e8d4b8;--ink:#392619;--gold:#c98b59;--goldbright:#e7b681;
+ --muted:#cbb9a5;--line:#72513a;--gold-line:rgba(219,159,107,.45);--ink-line:rgba(84,47,26,.15);
+ --theme-shell:radial-gradient(ellipse 90% 45% at 68% -10%,rgba(141,87,49,.3),transparent 73%),linear-gradient(145deg,#321e17,#170e0b 80%);
+ --theme-text:#f7e8d5;--theme-muted:#dbc7b2;--theme-panel:#422b22;--theme-panel-2:#65412d;
+ --theme-card:#f2e3ce;--theme-card-alt:#e6cfaf;--theme-card-text:#40281b;
+ --theme-border:rgba(212,146,98,.41);--theme-metal:#d8a470;
+ --theme-action:linear-gradient(145deg,#704932,#3a251e 92%);
+ --theme-primary:linear-gradient(145deg,#6a422e,#3f261d 84%);
+ --theme-welcome:linear-gradient(90deg,rgba(33,15,9,.96),rgba(55,28,16,.74) 56%,rgba(40,21,13,.26)),url('../assets/hero-review.webp') center/cover no-repeat;
+ --theme-surface-image:repeating-linear-gradient(92deg,transparent 0 4px,rgba(232,162,99,.022) 4.5px,transparent 5px 12px);
+ --theme-shadow:0 12px 31px rgba(15,7,4,.45);
+ --theme-ring:rgba(218,150,93,.3);
+}
+/* Semantic override layer for existing V0.5 components. This does not affect Earth. */
+html[data-cigario-theme]:not([data-cigario-theme='earth']) body{background:var(--base-deep);color:var(--theme-text)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) #app{background:var(--theme-shell);color:var(--theme-text)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .app-layout:before{opacity:.5;background:var(--theme-surface-image)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .app-head:after{background:linear-gradient(90deg,transparent,var(--theme-border),transparent)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .logo,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .head-title,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .section-head,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .icon-btn{color:var(--theme-text)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .subtitle,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .subtle-note,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .results-label,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .collection-toolbar,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .footer-note{color:var(--theme-muted)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .logo-mark{background:var(--theme-panel-2);border-color:var(--theme-metal);color:var(--theme-metal);box-shadow:0 4px 12px #0002}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .atelier-overline{color:var(--theme-metal)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .atelier-overline:before{background:var(--theme-metal)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .welcome{background:var(--theme-welcome);border-color:var(--theme-border);box-shadow:var(--theme-shadow)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .welcome:after{border-color:var(--theme-border)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .welcome .atelier-overline{color:#e9c28f}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .search-field{background:var(--theme-action);border-color:var(--theme-border);color:var(--theme-text);box-shadow:var(--theme-shadow)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .search-field input{color:var(--theme-text);background:transparent}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .search-field input::placeholder{color:var(--theme-muted)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .home-action{background:var(--theme-action);border-color:var(--theme-border);box-shadow:var(--theme-shadow)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .home-action strong{color:var(--theme-text)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .home-action small{color:var(--theme-muted)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .home-action .chevron{color:var(--theme-metal)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .home-action>.action-icon{background:var(--theme-panel-2);color:var(--theme-metal);box-shadow:none}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .humidor-summary,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .inventory-metrics span{background:var(--theme-panel);color:var(--theme-text);border:1px solid var(--theme-border);box-shadow:var(--theme-shadow)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .inventory-metrics strong,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .humidor-summary h3{color:var(--theme-text)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .inventory-metrics small,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .humidor-summary small,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .summary-note{color:var(--theme-muted)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .bottom-nav{background:var(--theme-panel);border-top:1px solid var(--theme-border);box-shadow:0 -9px 24px #0002}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .bottom-nav button{color:var(--theme-muted)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .bottom-nav button.active{color:var(--theme-metal)}
+html[data-cigario-theme='marble-white'] .bottom-nav button.active{color:#725027}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .chip{background:var(--theme-panel-2);border-color:var(--theme-border);color:var(--theme-text)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .chip.selected{background:linear-gradient(180deg,var(--theme-metal),var(--gold));border-color:var(--theme-metal);color:#211b14}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .result-card,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .cream-panel,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .info-card,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .journal-entry{background:var(--theme-card);color:var(--theme-card-text);border-color:var(--theme-border);box-shadow:var(--theme-shadow)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .result-card strong,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .cream-panel h3,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .info-card h3{color:var(--theme-card-text)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .humidor-card{background:var(--theme-panel);color:var(--theme-text);border-color:var(--theme-border);box-shadow:var(--theme-shadow)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .primary,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .segments button.on,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .review-tabs button.on{background:var(--theme-primary);color:#fdf8ef;border-color:var(--theme-border);box-shadow:0 4px 15px #0002}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .secondary,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .secondary-actions button{background:var(--theme-card-alt);color:var(--theme-card-text);border-color:var(--theme-border)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .field{background:var(--theme-card);color:var(--theme-card-text);border-color:var(--theme-border)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .segments,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .review-tabs{background:var(--theme-card-alt)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .review-tabs button,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .segments button{color:var(--theme-card-text)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .form-label,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .lot-stats strong{color:var(--theme-card-text)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .mini-select{background:var(--theme-panel);color:var(--theme-text);border-color:var(--theme-border)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .scanner-stage{background:var(--theme-panel);border-color:var(--theme-border)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .toast{background:var(--theme-panel);color:var(--theme-text);border-color:var(--theme-border)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .action-dock{background:var(--theme-panel);border-color:var(--theme-border)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .hero::after{background:linear-gradient(to top,var(--base),transparent 78%)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .hero-text h1,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .hero-text p{color:white}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .age-screen{background:var(--theme-shell);color:var(--theme-text)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .age-screen p,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .age-screen small{color:var(--theme-muted)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) .age-screen h1{color:var(--theme-text)}
+html[data-cigario-theme]:not([data-cigario-theme='earth']) input:focus-visible,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) button:focus-visible,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) select:focus-visible,
+html[data-cigario-theme]:not([data-cigario-theme='earth']) textarea:focus-visible{outline:3px solid var(--theme-metal);outline-offset:2px}
+/* Marble White is intentionally LIGHT; graphite controls and dark readable text, never white-on-white. */
+html[data-cigario-theme='marble-white'] .logo{color:#2a2d2f}
+html[data-cigario-theme='marble-white'] .icon-btn{color:#303438}
+html[data-cigario-theme='marble-white'] .filter-scroll .chip-label,
+html[data-cigario-theme='marble-white'] .mini-select-label{color:#505457}
+html[data-cigario-theme='marble-white'] .summary-stat strong{color:#2d2e30}
+html[data-cigario-theme='marble-white'] .lot-label{color:#424446}
+/* Theme picker — previews show the SAME specimen in four material treatments. */
+.appearance-lead{margin:5px 3px 18px;color:var(--muted);font-size:12px;line-height:1.7}
+.appearance-kicker{font-size:10px;letter-spacing:2.4px;text-transform:uppercase;color:var(--goldbright);font-weight:700;margin:0 3px 8px}
+.appearance-current{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--gold-line,rgba(200,154,89,.4));border-radius:13px;padding:13px 14px;margin:0 0 13px;background:var(--theme-panel,#1a3525);color:var(--theme-text,#faf2e6)}
+.appearance-current span{font-size:11px;color:var(--theme-muted,#bbc5b7)}.appearance-current strong{display:block;margin-top:4px;font:16px var(--serif)}
+.appearance-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 18px}
+.theme-card{padding:0;text-align:left;min-width:0;border:1px solid var(--theme-border,rgba(206,166,102,.44));border-radius:16px;background:var(--theme-card,#faf2e6);color:var(--ink);overflow:hidden;box-shadow:0 10px 22px #0002;transition:box-shadow .18s ease,border-color .18s ease,transform .18s ease}
+.theme-card[aria-checked='true']{border:2px solid var(--goldbright);box-shadow:0 0 0 3px var(--theme-ring,rgba(218,188,139,.28)),0 12px 24px #0003}
+.theme-card:active{transform:scale(.99)}
+.theme-sample{--sample-bg:#101a15;--sample-panel:#1b3223;--sample-tile:#faf2e6;--sample-gold:#c99a60;--sample-ink:#293226;--sample-text:#fff2df;background:var(--sample-bg);padding:12px 10px;min-height:144px;display:grid;gap:8px;position:relative}
+.theme-card[data-swatch-theme='leather-black'] .theme-sample{--sample-bg:#0b0c0c;--sample-panel:#252421;--sample-tile:#f3ecdf;--sample-gold:#c6a574;--sample-ink:#2d2923}
+.theme-card[data-swatch-theme='marble-white'] .theme-sample{--sample-bg:#f6f3ed;--sample-panel:#eee9df;--sample-tile:#fff;--sample-gold:#b89358;--sample-ink:#2d2f30;--sample-text:#303234}
+.theme-card[data-swatch-theme='tobacco-brown'] .theme-sample{--sample-bg:#201411;--sample-panel:#422b22;--sample-tile:#f2e3ce;--sample-gold:#d09a65;--sample-ink:#3b281d}
+.theme-sample:before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.3;background:repeating-linear-gradient(138deg,transparent 0 21px,rgba(255,255,255,.045) 21.5px,transparent 22px 46px)}
+.theme-sample-head{display:flex;align-items:center;justify-content:space-between;color:var(--sample-text);font:15px var(--serif);letter-spacing:-.25px}
+.theme-sample-head:before{content:'❧';color:var(--sample-gold);font-size:17px;margin-right:3px}.theme-sample-head>span{margin-right:auto}.theme-sample-head:after{content:'';width:19px;height:3px;border-top:1px solid var(--sample-gold);opacity:.8}
+.theme-sample-stat{display:flex;align-items:center;justify-content:space-between;color:var(--sample-text);background:var(--sample-panel);border-radius:8px;padding:11px 9px;border:1px solid var(--sample-gold);font-size:10px}
+.theme-sample-stat strong{font:22px var(--serif);color:var(--sample-gold)}
+.theme-sample-item{display:flex;gap:7px;align-items:center;border-radius:7px;padding:8px 6px;background:var(--sample-tile);color:var(--sample-ink)}
+.theme-sample-item i{display:block;flex:none;width:26px;height:24px;background:linear-gradient(145deg,#9c6335,#3a2418);border-radius:6px}.theme-sample-item span{display:grid;gap:3px;width:100%}.theme-sample-item b{width:75%;height:4px;background:var(--sample-ink);border-radius:4px;opacity:.72}.theme-sample-item small{width:55%;height:3px;background:var(--sample-gold);border-radius:4px}
+.theme-card-copy{padding:12px 11px 13px}.theme-card-copy strong{display:block;font:14px/1.2 var(--serif);color:var(--theme-card-text,var(--ink));margin-bottom:4px}.theme-card-copy span{font-size:10px;line-height:1.4;display:block;color:#5e584e}.theme-card[aria-checked='true'] .theme-card-copy strong:after{content:' ✓';color:#99703c}
+html[data-cigario-theme='marble-white'] .theme-card-copy span{color:#505457}
+.appearance-actions{position:sticky;bottom:calc(75px + env(safe-area-inset-bottom));z-index:16;padding:11px 0 12px;background:var(--theme-shell,var(--base));border-top:1px solid var(--theme-border,var(--gold-line));display:grid;gap:8px}
+.appearance-actions .primary{min-height:48px}.appearance-actions .secondary{min-height:44px}
+.appearance-note{font-size:11px;line-height:1.6;color:var(--theme-muted,var(--muted));margin:0 2px 15px}
+.appearance-account{display:flex;justify-content:space-between;align-items:center;gap:12px}.appearance-account strong{font:16px var(--serif)}.appearance-account small{font-size:11px;display:block;color:#64645d;margin-top:7px}
+.appearance-account .secondary{width:auto;flex:none}
+@media(max-width:350px){.appearance-grid{gap:9px}.theme-sample{padding:9px 7px}.theme-card-copy{padding:10px 8px}.theme-card-copy strong{font-size:12px}}
+@media(min-width:720px){html[data-cigario-theme='marble-white'] body{background:#eae7e1}}
+@media(prefers-reduced-motion:reduce){.theme-card{transition:none}}
+
+/* A single persistent thumb-reach action dock leaves the entire palette grid scrollable. */
+.appearance-actions{position:static;bottom:auto;z-index:auto;background:transparent;border-top:1px solid var(--theme-border,var(--gold-line));padding:13px 0 6px;margin-top:8px}
+html[data-cigario-theme='marble-white'] .hero::after{background:linear-gradient(to top,rgba(26,27,29,.87),transparent 80%)}
+html[data-cigario-theme='marble-white'] .hero-text:before{color:#d8b17b}
+html[data-cigario-theme='marble-white'] .action-dock{background:linear-gradient(0deg,#f8f3ea,#f8f3eaec)}
+html[data-cigario-theme='marble-white'] .bottom-nav button.active:before{background:#967044}
+/* Graphite-backed caption keeps cigar details readable on bright marble surfaces. */
+html[data-cigario-theme='marble-white'] .hero-text{left:12px;right:12px;bottom:15px;padding:11px 13px 12px;border-radius:12px;background:linear-gradient(105deg,rgba(32,33,35,.91),rgba(32,33,35,.75));border:1px solid rgba(209,171,111,.62);box-shadow:0 8px 26px rgba(0,0,0,.16)}
+html[data-cigario-theme='marble-white'] .hero-text h1,html[data-cigario-theme='marble-white'] .hero-text p{color:#fff9ef;text-shadow:0 1px 5px rgba(0,0,0,.32)}

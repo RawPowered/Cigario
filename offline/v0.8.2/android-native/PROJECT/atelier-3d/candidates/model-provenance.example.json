@@ -1,0 +1,8 @@
+{
+  "sourceUrl": "https://REPLACE-WITH-EXACT-SOURCE-ASSET-URL",
+  "author": "REPLACE-WITH-VERIFIED-CREATOR",
+  "license": "CC0-1.0",
+  "sha256": "REPLACE-WITH-ACTUAL-64-CHAR-SHA256",
+  "licenseEvidence": "Link to original creator's license page",
+  "modifications": ["Remove non-humidor furniture props", "Rig doors about verified hinge nodes", "Replace and optimize licensed PBR textures"]
+}
