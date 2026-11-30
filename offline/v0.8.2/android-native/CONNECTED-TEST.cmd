@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-echo CIGARIO ATELIER 0.8.2 - BUILD + INSTALL ON USB ANDROID
+echo CIGARIO ATELIER 0.8.3 - BUILD + INSTALL ON USB ANDROID
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0BUILD.ps1" -Mode connected %*
 set RESULT=%ERRORLEVEL%
 echo.
