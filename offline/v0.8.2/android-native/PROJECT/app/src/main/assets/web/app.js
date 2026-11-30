@@ -1,5 +1,5 @@
 'use strict';
-/* Cigario Atelier V0.8.2 Grand Humidor Studio: art direction, rig qualification, offline presentation. */
+/* Cigario Atelier Grand Humidor: offline customizable wood finishes with per-humidor preferences. */
 const svgPaths={
  leaf:'<path d="M20 4C9 4 4 10 4 19c9 0 15-6 16-15Z"/><path d="M4 20C8 15 12 11 20 4"/>',
  search:'<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/>',
@@ -95,7 +95,7 @@ let db=load();
 const app=document.getElementById('app');
 // Track the loaded snapshot once; later user edits will be recorded as local-only pending revisions.
 try{window.CigarioIntegration?.commitLocal(db);}catch(err){loadWarning=String(err?.message||err);}
-let st={visualHumidorId:'hum-main',screen:'home',selected:'san-marco',lotId:'demo-lot-1',query:'',wrapper:'All',vitola:'All',inventoryQuery:'',humidorFilter:'all',sort:'recent',renameId:'',reviewTab:'overview',reviewRating:4,reviewMode:'quick',qty:1,format:'Single',notice:loadWarning,accepted:localStorage.getItem('cigario-age-21')==='yes',backupText:'',backupMode:'json',journalPage:0,grandPhotoCigarId:'san-marco'};
+let st={visualHumidorId:'hum-main',screen:'home',selected:'san-marco',lotId:'demo-lot-1',query:'',wrapper:'All',vitola:'All',inventoryQuery:'',humidorFilter:'all',sort:'recent',renameId:'',reviewTab:'overview',reviewRating:4,reviewMode:'quick',qty:1,format:'Single',notice:loadWarning,accepted:localStorage.getItem('cigario-age-21')==='yes',backupText:'',backupMode:'json',journalPage:0,grandPhotoCigarId:'san-marco',grandFinishHumidorId:'hum-main'};
 const uuid=()=>('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
 const getHumidor=hid=>db.humidors.find(h=>h.id===hid)||{id:hid,name:'Unknown Humidor',notes:''};
 const locLabel=l=>getHumidor(l.humidorId).name+(l.location?' · '+l.location:'');
@@ -168,7 +168,7 @@ function humidor3D(){
  return `<section class="c3d-gallery is-open" id="cigario-3d" aria-label="Interactive three-dimensional humidor illustration"><div class="c3d-gallery-header"><div><div class="c3d-overline">ATELIER · EXHIBITION</div><h2>Crafted in cedar</h2></div><label><span class="sr-only">Select humidor</span><select id="visual-humidor">${db.humidors.map(h=>`<option value="${e(h.id)}" ${selected.id===h.id?'selected':''}>${e(h.name)}</option>`).join('')}</select></label></div><div class="c3d-stage" tabindex="0" aria-label="Drag or use arrow keys to rotate the decorative 3D humidor"><div class="c3d-world"><div class="c3d-box"><div class="c3d-floor"></div><div class="c3d-panel c3d-front c3d-wood"></div><div class="c3d-panel c3d-back c3d-wood"></div><div class="c3d-panel c3d-left c3d-wood"></div><div class="c3d-panel c3d-right c3d-wood"></div>${Array.from({length:Math.min(6,Math.max(0,stockCount))},(_,i)=>`<div class="c3d-cigar" style="top:${19+i*18}px"></div>`).join('')}<div class="c3d-lid c3d-wood"><div class="c3d-lid-crest"><span>Cigario</span><small>PRIVATE ATELIER</small></div></div></div></div></div><div class="c3d-gallery-toolbar"><button type="button" data-c3d-toggle>Close lid</button><button type="button" data-c3d-reset>Reset view</button></div><div class="c3d-gallery-foot"><span>Drag to rotate · tap to open</span><strong>${stockCount} in ${e(selected.name)}</strong></div><div class="c3d-gallery-foot">Decorative 3D representation, not an exact physical arrangement or a true-to-scale model.</div></section>`;
 }
 function grandEntry(){
- const studio=window.CigarioGrandStudio?.get()||{body:'earth'};
+ const studio=window.CigarioGrandStudio?.get(st.grandFinishHumidorId)||{body:'earth'};
  const enabled=window.CigarioDisplay?.get()?.threeD!==false;
  const body=String(studio.body||'earth');
  const image='assets/grand-humidor-'+e(body)+'-concept.webp';
@@ -178,17 +178,26 @@ function humidor(){return `${grandEntry()}<div class="atelier-overline" style="m
 function grandStudio(){
  const engine=window.CigarioGrandStudio;
  if(!engine)return `<p class="subtitle">The offline presentation module is unavailable.</p>`;
- const p=engine.get(),defs=engine.definitions;
+ const chosen=db.humidors.find(h=>h.id===st.grandFinishHumidorId)||db.humidors[0];const hid=chosen?.id||'hum-main';const p=engine.get(hid),defs=engine.definitions;
  const group=(title,key,opts,labels)=>`<section class="grand-control"><h2>${title}</h2><div class="grand-pills" role="group" aria-label="${title}">${opts.map((id,i)=>`<button type="button" class="grand-pill" data-studio-set="${key}" data-studio-value="${id}" aria-pressed="${p[key]===id}">${labels?.[i]||id.replaceAll('-',' ')}</button>`).join('')}</div></section>`;
  const cigar=findCigar(st.grandPhotoCigarId),userImage=engine.photo(cigar.id),coverImage=userImage||'assets/'+(cigar.image||'hero-maduro.webp');
- return `<div class="grand-intro"><div class="atelier-overline">GRAND HUMIDOR · ATELIER</div><h1>Design your collection.</h1><p>Four cabinet bodies, museum-style displays and private cigar covers. The actual animated 3D model must pass the separate quality gate before release.</p></div>
+  const sample=()=>`<div class="grand-wood-sample" role="img" aria-label="${e(engine.woods.find(w=>w.id===p.wood)?.name||'Wood')} material sample in stain ${e(p.stain)}" data-wood="${e(p.wood)}" style="--wood-stain:${e(p.stain)};--wood-grain:${Number(p.grain)/100};--wood-sheen:${Number(p.sheen)/100}"><span class="grand-wood-crest">CIGARIO <small>CABINET FINISH</small></span></div>`;
+  const woods=engine.woods.map(w=>`<button class="grand-wood-choice" type="button" data-studio-wood="${e(w.id)}" aria-pressed="${p.wood===w.id}"><span class="grand-wood-chip" data-wood="${e(w.id)}" style="--wood-stain:${e(w.stain)}"></span><strong>${e(w.name)}</strong><small>${e(w.note)}</small></button>`).join('');
+  const stainOptions=engine.stains.map(t=>`<button type="button" class="grand-stain-swatch" data-studio-stain="${e(t.hex)}" aria-label="${e(t.name)} stain" aria-pressed="${p.stain===t.hex}" title="${e(t.name)}" style="--swatch:${e(t.hex)}"></button>`).join('');
+ return `<div class="grand-intro"><div class="atelier-overline">GRAND HUMIDOR · ATELIER</div><h1>Design your collection.</h1><p>Four cabinet concepts, eight wood finishes, personalized color stains and individual humidor settings. The actual animated 3D model must pass the separate quality gate before release.</p></div>
  <section class="grand-showcase"><img src="assets/grand-humidor-${e(p.body)}-concept.webp" alt="Noninteractive art direction of the ${e(p.body)} cabinet"><div class="grand-image-label"><span>VISUAL TARGET<br>NOT INTERACTIVE 3D</span><span>${e(defs.find(x=>x.id===p.body)?.name||'Grand Humidor')}</span></div></section><p class="grand-concept-caption">Approved concept reference. Your selections are stored now and will drive real PBR materials and the licensed GLB after it passes visual/technical qualification.</p>
  <div class="grand-step">01 — HUMIDOR BODY</div><div class="grand-materials">${defs.map(d=>`<button type="button" class="grand-material" aria-pressed="${p.body===d.id}" data-studio-set="body" data-studio-value="${e(d.id)}"><img loading="lazy" src="assets/grand-humidor-${e(d.id)}-concept.webp" alt="${e(d.name)} preview"><strong>${e(d.name)}</strong><small>${e(d.material)}</small></button>`).join('')}</div>
- <div class="grand-step">02 — MATERIALS & LIGHTING</div>
+ <div class="grand-step">02 — YOUR WOOD FINISH</div>
+  <section class="grand-control"><h2>Customize this humidor</h2><p>Each humidor has its own saved cabinet finish. Your inventory records never change.</p><label for="grand-finish-humidor" class="form-label">Choose humidor</label><select id="grand-finish-humidor" class="field">${db.humidors.map(h=>`<option value="${e(h.id)}" ${h.id===hid?'selected':''}>${e(h.name)}</option>`).join('')}</select></section>
+  <section class="grand-control"><h2>Wood species</h2><p>Choose a textured wood finish. This is a live material sample; the cabinet image above remains approved concept artwork.</p><div class="grand-wood-grid">${woods}</div>${sample()}</section>
+  <section class="grand-control"><h2>Custom stain color</h2><div class="grand-stain-row">${stainOptions}</div><label for="grand-stain-color" class="form-label">Personalized stain <span id="grand-stain-value">${e(p.stain.toUpperCase())}</span></label><input type="color" id="grand-stain-color" value="${e(p.stain)}" aria-label="Custom wood stain color"><p class="grand-photo-help">Color is blended with the visible wood grain, not painted over it.</p>
+  <label for="grand-grain" class="form-label">Grain depth · <span id="grand-grain-value">${p.grain}%</span></label><input type="range" id="grand-grain" min="0" max="100" step="5" value="${p.grain}">
+  <label for="grand-sheen" class="form-label">Finish sheen · <span id="grand-sheen-value">${p.sheen}%</span></label><input type="range" id="grand-sheen" min="0" max="100" step="5" value="${p.sheen}"><button type="button" class="secondary grand-finish-reset" data-studio-reset-humidor="1">Reset this humidor finish</button></section>
+  <div class="grand-step">03 — MATERIALS & LIGHTING</div>
  ${group('Glass doors','glass',engine.choices.glass,['Crystal clear','Low-iron','Smoked'])}
  ${group('Hardware','hardware',engine.choices.hardware,['Brushed luxury gold','Aged brass','Graphite'])}
  ${group('Interior lighting','lighting',engine.choices.lighting,['Atelier warm','Gallery neutral','Soft amber'])}
- <div class="grand-step">03 — COLLECTION DISPLAY</div>
+ <div class="grand-step">04 — COLLECTION DISPLAY</div>
  ${group('Shelf presentation','layout',engine.choices.layout,['Classic trays','Gallery slots','Minimal'])}
  ${group('Cigar cover style','cover',engine.choices.cover,['Your photo','Box / lid face','Stock 3D cigar'])}
  ${group('Default wrapper tone','wrapper',engine.choices.wrapper,['Claro','Connecticut','Colorado','Habano','Maduro','Oscuro'])}
@@ -275,8 +284,11 @@ function validateBackup(raw){
 }
 app.addEventListener('click',ev=>{
  const el=ev.target.closest('button');if(!el)return;
- if(el.dataset.studioSet){const field=el.dataset.studioSet,val=el.dataset.studioValue;const y=app.querySelector('.page')?.scrollTop||0;if(!window.CigarioGrandStudio?.set(field,val)){notify('Could not save cabinet selection on this device.');return;}render();const page=app.querySelector('.page');if(page)page.scrollTop=y;return;}
- if(el.dataset.studioReset){if(!window.confirm('Restore default Grand Humidor presentation? Your collection and cigar photos remain unchanged.'))return;const photoState=window.CigarioGrandStudio?.get().photos||{};window.CigarioGrandStudio?.restore({photos:photoState});render();return;}
+ if(el.dataset.studioSet){const field=el.dataset.studioSet,val=el.dataset.studioValue;const y=app.querySelector('.page')?.scrollTop||0;if(!window.CigarioGrandStudio?.set(field,val,st.grandFinishHumidorId)){notify('Could not save cabinet selection on this device.');return;}render();const page=app.querySelector('.page');if(page)page.scrollTop=y;return;}
+ if(el.dataset.studioWood){const y=app.querySelector('.page')?.scrollTop||0;if(!window.CigarioGrandStudio?.selectWood(el.dataset.studioWood,st.grandFinishHumidorId)){notify('Could not save wood finish.');return;}render();const page=app.querySelector('.page');if(page)page.scrollTop=y;return;}
+  if(el.dataset.studioStain){if(!window.CigarioGrandStudio?.set('stain',el.dataset.studioStain,st.grandFinishHumidorId)){notify('Could not save stain.');return;}const y=app.querySelector('.page')?.scrollTop||0;render();app.querySelector('.page').scrollTop=y;return;}
+  if(el.dataset.studioResetHumidor){if(!window.confirm('Restore the default wood finish for this humidor?'))return;window.CigarioGrandStudio?.resetHumidor(st.grandFinishHumidorId);const y=app.querySelector('.page')?.scrollTop||0;render();app.querySelector('.page').scrollTop=y;return;}
+  if(el.dataset.studioReset){if(!window.confirm('Restore default Grand Humidor presentation? Your collection and cigar photos remain unchanged.'))return;const photoState=window.CigarioGrandStudio?.get().photos||{};window.CigarioGrandStudio?.restore({photos:photoState});render();return;}
  if(el.dataset.studioPhotoClear){const id=st.grandPhotoCigarId;window.CigarioGrandStudio?.clearPhoto(id);notify('Private cover removed.');return;}
  if(el.dataset.savePortable){void savePortable();return;}
  if(el.dataset.openPortable){document.getElementById('portable-input')?.click();return;}
@@ -307,7 +319,7 @@ app.addEventListener('click',ev=>{
  if(el.dataset.reviewMode){st.reviewMode=el.dataset.reviewMode;render();return;}
  if(el.dataset.rate){st.reviewRating=Number(el.dataset.rate);document.querySelectorAll('[data-rate]').forEach(b=>{b.classList.toggle('on',Number(b.dataset.rate)<=st.reviewRating);b.textContent=Number(b.dataset.rate)<=st.reviewRating?'★':'☆'});return;}
  if(el.dataset.rename){st.renameId=el.dataset.rename;render();return;}
- if(el.dataset.removeHumidor){const h=db.humidors.find(x=>x.id===el.dataset.removeHumidor);if(!h)return;if(db.lots.some(x=>x.humidorId===h.id)||db.humidors.length<=1){notify('Cannot delete a humidor with historical lots, or the last humidor.');return;}if(window.confirm('Delete empty humidor '+h.name+'?')){db.humidors=db.humidors.filter(x=>x.id!==h.id);if(st.humidorFilter===h.id)st.humidorFilter='all';save();notify('Humidor deleted.');}return;}
+ if(el.dataset.removeHumidor){const h=db.humidors.find(x=>x.id===el.dataset.removeHumidor);if(!h)return;if(db.lots.some(x=>x.humidorId===h.id)||db.humidors.length<=1){notify('Cannot delete a humidor with historical lots, or the last humidor.');return;}if(window.confirm('Delete empty humidor '+h.name+'?')){db.humidors=db.humidors.filter(x=>x.id!==h.id);window.CigarioGrandStudio?.removeHumidor(h.id);if(st.humidorFilter===h.id)st.humidorFilter='all';if(st.grandFinishHumidorId===h.id)st.grandFinishHumidorId=db.humidors[0]?.id||'hum-main';save();notify('Humidor deleted.');}return;}
  if(el.dataset.consume){const l=db.lots.find(x=>x.id===el.dataset.consume);if(!l||stock(l.id)<1){notify('No stock remaining.');return;}db.events.push({id:uuid(),lotId:l.id,delta:-1,date:TODAY(),kind:'Consumed',source:'Personal journal'});save();notify('One item deducted. History updated.');return;}
  if(el.dataset.backupMode){st.backupMode=el.dataset.backupMode;st.backupText='';render();return;}
  if(el.dataset.export){st.backupText=st.backupMode==='csv'?inventoryCSV():JSON.stringify({...db,integration:window.CigarioIntegration?.backupMeta()||null},null,2);render();return;}
@@ -321,10 +333,21 @@ app.addEventListener('keydown',ev=>{
  const cards=[...document.querySelectorAll('[data-preview-theme]')],at=cards.indexOf(el),next=cards[(at+(ev.key==='ArrowLeft'||ev.key==='ArrowUp'?-1:1)+cards.length)%cards.length];
  next.focus();showThemePreview(next.dataset.previewTheme);
 });
-app.addEventListener('change',ev=>{if(ev.target?.id==='grand-cover-cigar'){st.grandPhotoCigarId=ev.target.value;const y=app.querySelector('.page')?.scrollTop||0;render();const page=app.querySelector('.page');if(page)page.scrollTop=y;return;}
+app.addEventListener('change',ev=>{if(ev.target?.id==='grand-finish-humidor'){st.grandFinishHumidorId=ev.target.value;const y=app.querySelector('.page')?.scrollTop||0;render();app.querySelector('.page').scrollTop=y;return;}
+  if(ev.target?.id==='grand-stain-color'){if(!window.CigarioGrandStudio?.set('stain',ev.target.value,st.grandFinishHumidorId))notify('Could not save stain.');return;}
+  if(ev.target?.id==='grand-cover-cigar'){st.grandPhotoCigarId=ev.target.value;const y=app.querySelector('.page')?.scrollTop||0;render();const page=app.querySelector('.page');if(page)page.scrollTop=y;return;}
  if(ev.target?.id==='grand-cover-upload'){const file=ev.target.files?.[0];if(file){void window.CigarioGrandStudio?.addPhoto(st.grandPhotoCigarId,file).then(()=>notify('Photo optimized and saved on this device.')).catch(error=>notify('Photo rejected: '+String(error?.message||error)));}return;}
  if(ev.target?.id==='portable-input'){void restorePortable(ev.target.files?.[0]);return;}if(ev.target?.id==='visual-humidor'){st.visualHumidorId=ev.target.value;render();return;}if(ev.target?.dataset?.pref){const field=ev.target.dataset.pref;const v=ev.target.type==='checkbox'?(field==='motion'?(ev.target.checked?'reduce':'auto'):ev.target.checked):ev.target.value;window.CigarioDisplay?.set(field,v);return;}if(ev.target?.id==='sort-lots'){st.sort=ev.target.value;const zone=document.getElementById('inventory-results');if(zone)zone.innerHTML=humidorResults();}});
-app.addEventListener('input',ev=>{const input=ev.target;if(input.dataset?.pref&&input.type==='range'){window.CigarioDisplay?.set(input.dataset.pref,input.value);const label=document.getElementById(input.dataset.pref==='textSize'?'pref-text-value':'pref-materials-value');if(label)label.textContent=input.value+'%';return;}if(input.id==='search-query'){st.query=input.value;const zone=document.getElementById('results-zone');if(zone)zone.innerHTML=searchResults();}if(input.id==='inventory-query'){st.inventoryQuery=input.value;const zone=document.getElementById('inventory-results');if(zone)zone.innerHTML=humidorResults();}});
+app.addEventListener('input',ev=>{const input=ev.target;
+  if(input.id==='grand-stain-color'||input.id==='grand-grain'||input.id==='grand-sheen'){
+   const field=input.id==='grand-stain-color'?'stain':input.id==='grand-grain'?'grain':'sheen';
+   const value=field==='stain'?input.value:Number(input.value);
+   if(!window.CigarioGrandStudio?.set(field,value,st.grandFinishHumidorId))return;
+   const sample=app.querySelector('.grand-wood-sample');if(sample)sample.style.setProperty('--wood-'+(field==='stain'?'stain':field),field==='stain'?value:value/100);
+   const label=document.getElementById('grand-'+(field==='stain'?'stain-value':field+'-value'));if(label)label.textContent=field==='stain'?value.toUpperCase():value+'%';
+   if(field==='stain')app.querySelectorAll('.grand-stain-swatch').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.studioStain===value)));
+   return;
+  }if(input.dataset?.pref&&input.type==='range'){window.CigarioDisplay?.set(input.dataset.pref,input.value);const label=document.getElementById(input.dataset.pref==='textSize'?'pref-text-value':'pref-materials-value');if(label)label.textContent=input.value+'%';return;}if(input.id==='search-query'){st.query=input.value;const zone=document.getElementById('results-zone');if(zone)zone.innerHTML=searchResults();}if(input.id==='inventory-query'){st.inventoryQuery=input.value;const zone=document.getElementById('inventory-results');if(zone)zone.innerHTML=humidorResults();}});
 let journalTouchStart=null;
 app.addEventListener('touchstart',event=>{const page=event.target.closest?.('#journal-page');if(!page||event.touches.length!==1){journalTouchStart=null;return;}journalTouchStart={x:event.touches[0].clientX,y:event.touches[0].clientY};},{passive:true});
 app.addEventListener('touchend',event=>{if(!journalTouchStart||st.screen!=='journal'){journalTouchStart=null;return;}const x=event.changedTouches[0].clientX-journalTouchStart.x,y=event.changedTouches[0].clientY-journalTouchStart.y;journalTouchStart=null;if(Math.abs(x)>=65&&Math.abs(y)<48){const button=app.querySelector('[data-journal-turn="'+(x<0?'next':'prev')+'"]');if(button&&!button.disabled)button.click();}},{passive:true});
