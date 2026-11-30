@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package the complete Cigario V0.8.2 Windows kit with verified source.zip.
+"""Package the complete Cigario V0.8.3 Windows kit with verified source.zip.
 
 Usage: python3 android-native/package_source.py /absolute/path/Cigario-kit.zip
 All checksums detect accidental corruption, not a signed publisher identity.
@@ -59,8 +59,8 @@ def package(destination):
                 write_entry(inner, name, data)
         source_data = src_zip.read_bytes()
         manifest = {
-            "format": "cigario.source.v082",
-            "version": "0.8.2",
+            "format": "cigario.source.v083",
+            "version": "0.8.3",
             "sourceZipSha256": digest_bytes(source_data),
             "files": [
                 {"path": name, "sha256": digest_bytes(data)} for name, data in sources
