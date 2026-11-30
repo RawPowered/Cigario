@@ -1,4 +1,4 @@
-/* Cigario offline PWA v0.8.2. Only bundled same-origin GET resources. */
+/* Cigario offline PWA v0.8.3. Only bundled same-origin GET resources. */
 const CACHE='cigario-atelier-static-v083-live';
 const ASSETS=[
   "./",
