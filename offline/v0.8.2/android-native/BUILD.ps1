@@ -144,7 +144,7 @@ function AndroidBuild {
   if($proc.ExitCode -ne 0){ Fail "Gradle failed with exit code $($proc.ExitCode). Inspect $BuildLog" }
   $apk=Join-Path $Project 'app\build\outputs\apk\debug\app-debug.apk'
   if(!(Test-Path $apk)){ Fail 'Gradle reported success but app-debug.apk is missing.' }
-  $dest=Join-Path $Output 'Cigario-Atelier-0.8.3-82-debug.apk'
+  $dest=Join-Path $Output 'Cigario-Atelier-0.8.3-83-debug.apk'
   Copy-Item -LiteralPath $apk -Destination $dest -Force
   $sha=(Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash.ToLowerInvariant()
   Note ('APK: '+$dest)
