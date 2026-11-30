@@ -95,7 +95,7 @@ let db=load();
 const app=document.getElementById('app');
 // Track the loaded snapshot once; later user edits will be recorded as local-only pending revisions.
 try{window.CigarioIntegration?.commitLocal(db);}catch(err){loadWarning=String(err?.message||err);}
-let st={visualHumidorId:'hum-main',screen:'home',selected:'san-marco',lotId:'demo-lot-1',query:'',wrapper:'All',vitola:'All',inventoryQuery:'',humidorFilter:'all',sort:'recent',renameId:'',reviewTab:'overview',reviewRating:4,reviewMode:'quick',qty:1,format:'Single',notice:loadWarning,accepted:localStorage.getItem('cigario-age-21')==='yes',backupText:'',backupMode:'json',journalPage:0,grandPhotoCigarId:'san-marco',grandFinishHumidorId:'hum-main'};
+let st={visualHumidorId:'hum-main',screen:'home',selected:'san-marco',lotId:'demo-lot-1',query:'',wrapper:'All',vitola:'All',inventoryQuery:'',humidorFilter:'all',sort:'recent',renameId:'',reviewTab:'overview',reviewRating:4,reviewMode:'quick',qty:1,format:'Single',notice:loadWarning,accepted:localStorage.getItem('cigario-age-21')==='yes',backupText:'',backupMode:'json',journalPage:0,grandPhotoCigarId:'san-marco',grandFinishHumidorId:db.humidors[0]?.id||'hum-main'};
 const uuid=()=>('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
 const getHumidor=hid=>db.humidors.find(h=>h.id===hid)||{id:hid,name:'Unknown Humidor',notes:''};
 const locLabel=l=>getHumidor(l.humidorId).name+(l.location?' · '+l.location:'');
@@ -168,7 +168,8 @@ function humidor3D(){
  return `<section class="c3d-gallery is-open" id="cigario-3d" aria-label="Interactive three-dimensional humidor illustration"><div class="c3d-gallery-header"><div><div class="c3d-overline">ATELIER · EXHIBITION</div><h2>Crafted in cedar</h2></div><label><span class="sr-only">Select humidor</span><select id="visual-humidor">${db.humidors.map(h=>`<option value="${e(h.id)}" ${selected.id===h.id?'selected':''}>${e(h.name)}</option>`).join('')}</select></label></div><div class="c3d-stage" tabindex="0" aria-label="Drag or use arrow keys to rotate the decorative 3D humidor"><div class="c3d-world"><div class="c3d-box"><div class="c3d-floor"></div><div class="c3d-panel c3d-front c3d-wood"></div><div class="c3d-panel c3d-back c3d-wood"></div><div class="c3d-panel c3d-left c3d-wood"></div><div class="c3d-panel c3d-right c3d-wood"></div>${Array.from({length:Math.min(6,Math.max(0,stockCount))},(_,i)=>`<div class="c3d-cigar" style="top:${19+i*18}px"></div>`).join('')}<div class="c3d-lid c3d-wood"><div class="c3d-lid-crest"><span>Cigario</span><small>PRIVATE ATELIER</small></div></div></div></div></div><div class="c3d-gallery-toolbar"><button type="button" data-c3d-toggle>Close lid</button><button type="button" data-c3d-reset>Reset view</button></div><div class="c3d-gallery-foot"><span>Drag to rotate · tap to open</span><strong>${stockCount} in ${e(selected.name)}</strong></div><div class="c3d-gallery-foot">Decorative 3D representation, not an exact physical arrangement or a true-to-scale model.</div></section>`;
 }
 function grandEntry(){
- const studio=window.CigarioGrandStudio?.get(st.grandFinishHumidorId)||{body:'earth'};
+ const active=db.humidors.find(h=>h.id===st.grandFinishHumidorId)||db.humidors[0];
+  const studio=window.CigarioGrandStudio?.get(active?.id)||{body:'earth'};
  const enabled=window.CigarioDisplay?.get()?.threeD!==false;
  const body=String(studio.body||'earth');
  const image='assets/grand-humidor-'+e(body)+'-concept.webp';
@@ -178,7 +179,9 @@ function humidor(){return `${grandEntry()}<div class="atelier-overline" style="m
 function grandStudio(){
  const engine=window.CigarioGrandStudio;
  if(!engine)return `<p class="subtitle">The offline presentation module is unavailable.</p>`;
- const chosen=db.humidors.find(h=>h.id===st.grandFinishHumidorId)||db.humidors[0];const hid=chosen?.id||'hum-main';const p=engine.get(hid),defs=engine.definitions;
+ const chosen=db.humidors.find(h=>h.id===st.grandFinishHumidorId)||db.humidors[0];const hid=chosen?.id||'hum-main';
+  if(chosen)st.grandFinishHumidorId=hid;
+  const p=engine.get(hid),defs=engine.definitions;
  const group=(title,key,opts,labels)=>`<section class="grand-control"><h2>${title}</h2><div class="grand-pills" role="group" aria-label="${title}">${opts.map((id,i)=>`<button type="button" class="grand-pill" data-studio-set="${key}" data-studio-value="${id}" aria-pressed="${p[key]===id}">${labels?.[i]||id.replaceAll('-',' ')}</button>`).join('')}</div></section>`;
  const cigar=findCigar(st.grandPhotoCigarId),userImage=engine.photo(cigar.id),coverImage=userImage||'assets/'+(cigar.image||'hero-maduro.webp');
   const sample=()=>`<div class="grand-wood-sample" role="img" aria-label="${e(engine.woods.find(w=>w.id===p.wood)?.name||'Wood')} material sample in stain ${e(p.stain)}" data-wood="${e(p.wood)}" style="--wood-stain:${e(p.stain)};--wood-grain:${Number(p.grain)/100};--wood-sheen:${Number(p.sheen)/100}"><span class="grand-wood-crest">CIGARIO <small>CABINET FINISH</small></span></div>`;
@@ -263,7 +266,7 @@ async function restorePortable(file){if(!file)return;try{
   if(decoded.theme&&window.CigarioThemes?.list().some(t=>t.id===decoded.theme))window.CigarioThemes?.apply(decoded.theme);
   if(decoded.display&&window.CigarioDisplay)for(const [name,v] of Object.entries(decoded.display))window.CigarioDisplay.set(name,v);
  }catch(err){db=previous;save();if(oldMeta)window.CigarioIntegration?.restoreMeta(oldMeta);if(oldPresentation)window.CigarioGrandStudio?.restore(oldPresentation);if(oldTheme)window.CigarioThemes?.apply(oldTheme);if(oldDisplay)for(const [name,v] of Object.entries(oldDisplay))window.CigarioDisplay?.set(name,v);throw err;}
- st.lotId=db.lots[0]?.id||'';st.humidorFilter='all';nav('humidor');notify('Portable collection restored. This device remains offline.');
+ st.lotId=db.lots[0]?.id||'';st.humidorFilter='all';st.grandFinishHumidorId=db.humidors[0]?.id||'hum-main';nav('humidor');notify('Portable collection restored. This device remains offline.');
  }catch(err){notify('Restore rejected: '+String(err?.message||err));}finally{const input=document.getElementById('portable-input');if(input)input.value='';}}
 
 function age(){return `<div class="age-screen"><div class="age-inner"><div class="logo" style="justify-content:center"><span class="logo-mark">${icon('leaf')}</span>Cigario</div><div class="age-shield">${icon('shield',48)}</div><h1>Your collection,<br>beautifully organized.</h1><p>Cigario is a private reference and inventory prototype for adults aged 21 and over. No purchase or tobacco promotion functionality is included.</p><button class="primary" data-age="yes">I am 21 or older</button><button class="btn-plain" data-age="no">I am under 21</button><small>This declaration does not verify age or identity.</small></div></div>`;}
@@ -398,7 +401,7 @@ app.addEventListener('submit',ev=>{
   db.reviews.push(entry);save();st.reviewTab='journal';notify('Private journal entry recorded.');return;
  }
  if(f.id==='import-form'){
-  try{const raw=value('payload');if(raw.length>3_000_000)throw new Error('Backup too large');const restored=validateBackup(raw);if(!window.confirm('Replace the entire local collection with this validated backup?'))return;window.CigarioIntegration?.restoreMeta(JSON.parse(raw).integration||{contract:'cigario.collection.v2',idMap:{},revision:0});db=restored;st.lotId=db.lots[0]?.id||'';st.humidorFilter='all';save();nav('humidor');notify('Local collection successfully restored.');}catch(err){notify('Import rejected: '+(err?.message||'invalid JSON'));}return;
+  try{const raw=value('payload');if(raw.length>3_000_000)throw new Error('Backup too large');const restored=validateBackup(raw);if(!window.confirm('Replace the entire local collection with this validated backup?'))return;window.CigarioIntegration?.restoreMeta(JSON.parse(raw).integration||{contract:'cigario.collection.v2',idMap:{},revision:0});db=restored;st.lotId=db.lots[0]?.id||'';st.humidorFilter='all';st.grandFinishHumidorId=db.humidors[0]?.id||'hum-main';save();nav('humidor');notify('Local collection successfully restored.');}catch(err){notify('Import rejected: '+(err?.message||'invalid JSON'));}return;
  }
 });
 render();
