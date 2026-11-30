@@ -6,7 +6,7 @@
 .grand-wood-choice[aria-pressed=true]{outline:2px solid var(--goldbright,#d6a46e);outline-offset:1px}
 .grand-wood-chip{display:block;width:100%;height:45px;border-radius:7px}
 .grand-wood-sample{height:170px;border:8px ridge #8b704b;border-radius:10px;display:flex;align-items:center;justify-content:center;margin:12px 0 2px;position:relative;overflow:hidden;box-shadow:inset 0 5px 25px #0007,0 6px 15px #0003}
-.grand-wood-chip,.grand-wood-sample{--wood-stain:#98704c;--wood-grain:.75;--wood-sheen:.42;background-color:var(--wood-stain);background-image:linear-gradient(105deg,rgba(255,255,255,calc(var(--wood-sheen)*.38)),transparent 42%,rgba(0,0,0,.28) 79%),linear-gradient(90deg,transparent,rgba(0,0,0,calc(var(--wood-grain)*.5)) 22%,transparent 27%,rgba(255,255,255,calc(var(--wood-grain)*.15)) 40%,transparent 44%,rgba(0,0,0,calc(var(--wood-grain)*.35)) 63%,transparent 70%),url('../assets/texture-humidor-walnut.webp');background-repeat:no-repeat,repeat,repeat;background-size:100% 100%,170px 100%,320px auto;background-blend-mode:screen,multiply,soft-light}
+.grand-wood-chip,.grand-wood-sample{--wood-stain:#98704c;--wood-grain:.75;--wood-sheen:.42;background-color:var(--wood-stain);background-image:linear-gradient(105deg,rgba(255,255,255,.18),transparent 42%,rgba(0,0,0,.28) 79%),linear-gradient(90deg,transparent,rgba(0,0,0,.4) 22%,transparent 27%,rgba(255,255,255,.12) 40%,transparent 44%,rgba(0,0,0,.3) 63%,transparent 70%),url('../assets/texture-humidor-walnut.webp');background-repeat:no-repeat,repeat,repeat;background-size:100% 100%,170px 100%,320px auto;background-blend-mode:screen,multiply,soft-light}
 .grand-wood-chip[data-wood=oak],.grand-wood-sample[data-wood=oak]{background-size:100% 100%,140px 100%,300px auto}
 .grand-wood-chip[data-wood=walnut],.grand-wood-sample[data-wood=walnut]{background-size:100% 100%,110px 100%,260px auto;background-position:center,15px center,center}
 .grand-wood-chip[data-wood=cedar],.grand-wood-sample[data-wood=cedar]{background-size:100% 100%,80px 100%,210px auto;filter:saturate(.85)}
@@ -26,3 +26,7 @@
 html[data-cigario-theme=marble-white] .grand-wood-choice{background:#f9f1e4;color:#282523;border-color:#ae9268}
 @media(min-width:650px){.grand-wood-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.grand-wood-choice,.grand-stain-swatch{transition:none!important}}
+
+.grand-wood-sample::before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(91deg,#2c170a88 0 1px,transparent 2px 19px,#e5ac7555 20px 21px,transparent 24px 45px);opacity:var(--wood-grain);mix-blend-mode:soft-light}
+.grand-wood-sample::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,#fff9 0%,transparent 29%,#fff4 49%,transparent 61%);opacity:var(--wood-sheen);mix-blend-mode:screen}
+.grand-wood-crest{z-index:1;position:relative}
