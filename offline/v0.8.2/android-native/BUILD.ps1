@@ -13,8 +13,8 @@ $Package='app.cigario.atelier.dev'
 $WrapperSha='2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046'
 New-Item -ItemType Directory -Force -Path $Output | Out-Null
 $stamp=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
-Set-Content -LiteralPath $BuildLog -Encoding UTF8 -Value @("CIGARIO ATELIER 0.8.2 - WINDOWS BUILD", "Started: $stamp", "Mode: $Mode", "Working directory: $Kit", '')
-Set-Content -LiteralPath $TestLog -Encoding UTF8 -Value @("CIGARIO ATELIER 0.8.2 - SOURCE / DEVICE TESTS", "Started: $stamp", '')
+Set-Content -LiteralPath $BuildLog -Encoding UTF8 -Value @("CIGARIO ATELIER 0.8.3 - WINDOWS BUILD", "Started: $stamp", "Mode: $Mode", "Working directory: $Kit", '')
+Set-Content -LiteralPath $TestLog -Encoding UTF8 -Value @("CIGARIO ATELIER 0.8.3 - SOURCE / DEVICE TESTS", "Started: $stamp", '')
 function Note([string]$line){ Write-Host $line; Add-Content -LiteralPath $BuildLog -Value $line }
 function TestNote([string]$line){ Write-Host $line; Add-Content -LiteralPath $TestLog -Value $line }
 function Fail([string]$why){ throw $why }
@@ -61,7 +61,7 @@ function RunNodeTests {
   $node=Get-Command node.exe -ErrorAction SilentlyContinue
   if(!$node){ TestNote 'SKIPPED: Node.js unavailable. Gradle build may still work; JS tests are not certified.'; return }
   $web=Join-Path $Project 'app\src\main\assets\web'
-  $paths=@('app.js','themes\engine.js','integration\contract.js','integration\client.js','experience\display-preferences.js','experience\portable-vault.js','experience\humidor-3d.js','experience\grand-studio.js')
+  $paths=@('app.js','themes\engine.js','integration\contract.js','integration\client.js','experience\display-preferences.js','experience\portable-vault.js','experience\humidor-3d.js','experience\grand-studio.js','experience\grand-live.js')
   foreach($file in $paths){
     & $node.Source --check (Join-Path $web $file) 2>&1 | ForEach-Object { TestNote "NODE: $_" }
     if($LASTEXITCODE -ne 0){ Fail "JavaScript parse failed: $file" }
@@ -71,7 +71,7 @@ function RunNodeTests {
     foreach($line in $result){TestNote "NODE: $line"}
     if($LASTEXITCODE -ne 0){ Fail "Regression test failed: $file" }
   }
-  foreach($test in @('test_grand_v082.cjs','test_grand_vault_v082.cjs','test_wood_finishes_v082.cjs')){
+  foreach($test in @('test_grand_v082.cjs','test_grand_vault_v082.cjs','test_wood_finishes_v082.cjs','test_live_v083.cjs','test_display_optin_v083.cjs')){
     $result=& $node.Source (Join-Path $Project ('qa\'+$test)) 2>&1
     foreach($line in $result){TestNote "NODE: $line"}
     if($LASTEXITCODE -ne 0){ Fail "Grand Studio regression failed: $test" }
@@ -144,7 +144,7 @@ function AndroidBuild {
   if($proc.ExitCode -ne 0){ Fail "Gradle failed with exit code $($proc.ExitCode). Inspect $BuildLog" }
   $apk=Join-Path $Project 'app\build\outputs\apk\debug\app-debug.apk'
   if(!(Test-Path $apk)){ Fail 'Gradle reported success but app-debug.apk is missing.' }
-  $dest=Join-Path $Output 'Cigario-Atelier-0.8.2-82-debug.apk'
+  $dest=Join-Path $Output 'Cigario-Atelier-0.8.3-82-debug.apk'
   Copy-Item -LiteralPath $apk -Destination $dest -Force
   $sha=(Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash.ToLowerInvariant()
   Note ('APK: '+$dest)
