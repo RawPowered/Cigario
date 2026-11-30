@@ -1,7 +1,7 @@
-CIGARIO ATELIER V0.8.3 — EXPERIMENTAL GRAND HUMIDOR DEVICE GATE
+CIGARIO ATELIER V0.8.4 — EXPERIMENTAL GRAND HUMIDOR DEVICE GATE
 
 1. Before upgrading, SAVE a verified .cigario backup; preserve original device data.
-2. Run BUILD-APP.cmd and inspect BUILD-LOG.txt and TEST-LOG.txt. Android versionCode must be 83.
+2. Run BUILD-APP.cmd and inspect BUILD-LOG.txt and TEST-LOG.txt. Android versionCode must be 84.
 3. Install/debug-test via CONNECTED-TEST.cmd. Debug-signing mismatches may block upgrades.
 4. Launch offline: verify inventory and journal before enabling 3D. Do not assume demo records are verified catalog entries.
 5. My Humidor -> Customize Cabinet: approved photographic concept artwork must be the default.
@@ -18,3 +18,5 @@ CIGARIO ATELIER V0.8.3 — EXPERIMENTAL GRAND HUMIDOR DEVICE GATE
 
 The WebGL cabinet is an experimental gallery scene, NOT the final approved photorealistic PBR/GLB.
 No hardware visual/performance certification is claimed by passing Node/CI alone.
+
+V0.8.4: Test upper/middle/lower gallery focusing and UI button state after wood changes, both-door toggle, real-recorded location chips, and camera stability through repeated re-renders.

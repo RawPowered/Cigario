@@ -12,3 +12,5 @@ The first Gradle build downloads plugin/build dependencies; the app itself runs 
 Local inventory stays on the device. If you uninstall, the local data is lost unless
 exported via Account > Import / Export / Backup first.
 The app id app.cigario.atelier.dev is intentionally distinct from prior experimental APKs.
+
+V0.8.4 source: opt-in refined gallery cabinet; see docs/V084_GALLERY_REFINEMENT.md.

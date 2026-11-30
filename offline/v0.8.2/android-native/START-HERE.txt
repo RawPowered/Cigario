@@ -1,10 +1,10 @@
-CIGARIO ATELIER V0.8.3 — GRAND HUMIDOR LIVE STUDY
+CIGARIO ATELIER V0.8.4 — GRAND HUMIDOR LIVE STUDY
 Experimental offline Android debug package | NOT production certified
 
 QUICK START: ANDROID DEVICE
 1. Extract the ZIP to a Windows folder, e.g. D:\Cigario083\.
 2. Precompiled Android debug APK (if included):
-     APK-OUTPUT\Cigario-Atelier-0.8.3-83-debug.apk
+     APK-OUTPUT\Cigario-Atelier-0.8.4-84-debug.apk
 3. On a test device, install the APK. If debug signing certificates differ,
    upgrading in place will fail; SAVE A VERIFIED .cigario EXPORT FIRST.
 4. Open My Humidor -> Customize Cabinet. Default = APPROVED CONCEPT ART.
