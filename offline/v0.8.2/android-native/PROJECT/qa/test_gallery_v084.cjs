@@ -39,7 +39,7 @@ canvasListeners.get('pointerdown')({pointerId:1,clientX:100,clientY:120});canvas
 canvasListeners.get('keydown')({key:'3',preventDefault(){}});drain();test('keyboard shelf navigation',api.diagnostics().selected==='bottom');
 api.unmount();test('unmount cleared',!api.isMounted()&&stageListeners.size===0);
 const app=fs.readFileSync(path.join(dir,'app.js'),'utf8'),css=fs.readFileSync(path.join(dir,'experience/grand-live.css'),'utf8');
-test('inventory link separate',app.includes('data-cabinet-location')&&app.includes('st.locationFilter=loc')&&app.includes("(l.location.trim()||'Unassigned')===st.locationFilter"));test('live view snapshot restored across render',app.includes('cabinetViewState')&&app.includes('cabinetMountedHumidorId'));
+test('inventory link separate',app.includes('data-cabinet-location')&&app.includes('st.locationFilter=loc')&&app.includes("(String(l.location||'').trim()||'Unassigned')===st.locationFilter"));test('live view snapshot restored across render',app.includes('cabinetViewState')&&app.includes('cabinetMountedHumidorId'));
 test('fallback and light theme retained',css.includes('.grand-live-unavailable .grand-gallery-shelf{display:none}')&&css.includes('marble-white'));
 test('fully offline',!/fetch\(|XMLHttpRequest|https:\/\//.test(source));
 console.log(JSON.stringify({status:'PASS',assertions:checks,groups:ids.length,triangles,drawCalls,inventoryWrites:0,scene:'experimental'}));
