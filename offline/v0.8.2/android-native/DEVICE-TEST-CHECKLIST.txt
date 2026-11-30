@@ -1,14 +1,20 @@
-CIGARIO ATELIER v0.8.2 — DEVICE TEST
+CIGARIO ATELIER V0.8.3 — EXPERIMENTAL GRAND HUMIDOR DEVICE GATE
 
-1. Export a v0.8.1 .cigario backup before upgrading; do not uninstall existing app unnecessarily.
-2. Build using BUILD-APP.cmd; keep APK-OUTPUT/BUILD-LOG.txt and TEST-LOG.txt.
-3. Run CONNECTED-TEST.cmd. Same Android app ID app.cigario.atelier.dev and build code 82.
-4. Open My Humidor: visually verify the Grand Humidor entry art is clearly described as a noninteractive visual target; stock ledger unchanged.
-5. Enter Grand Humidor Studio: select all four body finishes, glass, hardware, lighting, tray layout, wrapper and band selections.
-6. Close/relaunch: verify all settings persist and no internet is required.
-7. Use Camera app to take a picture; return to Cigario and choose that photo from device files as a cover.
-8. Save unencrypted .cigario; save password-protected .cigario. Confirm files exist in chosen location.
-9. Make a throwaway local change, restore protected file; verify humidors, history, journal, photo and cabinet settings.
-10. Verify 2D inventory remains accessible if 3D toggle is disabled. Actual photorealistic GLB 3D is NOT included in v0.8.2.
-11. Screenshots: portrait 360/390/430 logical widths if available, Earth/Leather Black/Marble White/Tobacco Brown.
-12. Report unexpected UI errors with DEVICE-LOGCAT.txt, BUILD-LOG.txt, TEST-LOG.txt and screenshots.
+1. Before upgrading, SAVE a verified .cigario backup; preserve original device data.
+2. Run BUILD-APP.cmd and inspect BUILD-LOG.txt and TEST-LOG.txt. Android versionCode must be 83.
+3. Install/debug-test via CONNECTED-TEST.cmd. Debug-signing mismatches may block upgrades.
+4. Launch offline: verify inventory and journal before enabling 3D. Do not assume demo records are verified catalog entries.
+5. My Humidor -> Customize Cabinet: approved photographic concept artwork must be the default.
+6. Tap Interactive 3D: real geometry should display with independent left/right hinged glass doors.
+7. Orbit with finger, pinch to zoom, use arrow keys and reset. Confirm responsive transitions and no scroll trap.
+8. Select all eight wood finishes, custom stain/grain/sheen, metal, glass and lighting; verify the 3D model visibly responds.
+9. Disable 3D in Appearance & Reading: concept and inventory must remain available immediately.
+10. Disable WebGL / simulate graphics context loss: concept art must display with no dead 3D controls or crash.
+11. Enable reduced motion: door controls should open/close without prolonged animation.
+12. Repeatedly leave/return to Studio 30 times. Measure FPS/thermals/GPU usage; test 390x844 and 430x932.
+13. Save + restore plaintext and encrypted .cigario files. Verify inventory history and per-humidor finishes unchanged.
+14. Re-test cover photos, offline import/export, age entry, color-picker, and all four themes.
+15. Save DEVICE-LOGCAT.txt, test logs and screenshots with any failures.
+
+The WebGL cabinet is an experimental gallery scene, NOT the final approved photorealistic PBR/GLB.
+No hardware visual/performance certification is claimed by passing Node/CI alone.
