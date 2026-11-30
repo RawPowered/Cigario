@@ -1,12 +1,6 @@
 name: Cigario Grand Humidor Android validation
 
 on:
-  push:
-    branches:
-      - feat/grand-humidor-wood-finishes-v082
-    paths:
-      - 'offline/v0.8.2/**'
-      - '.github/workflows/cigario-grand-humidor-ci.yml'
   pull_request:
     branches:
       - main
@@ -63,6 +57,17 @@ jobs:
           ANDROID_HOME: /usr/local/lib/android/sdk
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: gradle --no-daemon --stacktrace :app:assembleDebug
+      - name: Package complete Windows build kit
+        run: |
+          cd ../..
+          zip -q -r "$RUNNER_TEMP/Cigario-Atelier-v082-Grand-Humidor-Windows-Source.zip" android-native -x 'android-native/PROJECT/.gradle/*' 'android-native/PROJECT/app/build/*' 'android-native/PROJECT/build/*'
+      - name: Upload Windows source kit
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cigario-Atelier-v082-grand-humidor-source
+          path: ${{ runner.temp }}/Cigario-Atelier-v082-Grand-Humidor-Windows-Source.zip
+          if-no-files-found: error
+          retention-days: 14
       - name: Upload Android debug artifact
         uses: actions/upload-artifact@v4
         with:
