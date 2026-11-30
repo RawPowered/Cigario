@@ -1,5 +1,5 @@
 /* Cigario offline PWA v0.8.2. Only bundled same-origin GET resources. */
-const CACHE='cigario-atelier-static-v082';
+const CACHE='cigario-atelier-static-v082-wood2';
 const ASSETS=[
   "./",
   "./index.html",
@@ -23,6 +23,14 @@ const ASSETS=[
   "./assets/texture-brushed-gold.webp",
   "./assets/texture-earth.webp",
   "./assets/texture-humidor-walnut.webp",
+  "./assets/wood-grain-oak.svg",
+  "./assets/wood-grain-walnut.svg",
+  "./assets/wood-grain-cedar.svg",
+  "./assets/wood-grain-mahogany.svg",
+  "./assets/wood-grain-cherry.svg",
+  "./assets/wood-grain-ebony.svg",
+  "./assets/wood-grain-teak.svg",
+  "./assets/wood-grain-maple.svg",
   "./assets/texture-journal-marble-v080.webp",
   "./assets/texture-journal-paper-v080.webp",
   "./assets/texture-leather-black.webp",
@@ -38,6 +46,7 @@ const ASSETS=[
   "./experience/portable-vault.css",
   "./experience/portable-vault.js",
   "./experience/grand-studio.css",
+  "./experience/wood-finishes.css",
   "./experience/grand-studio.js",
   "./assets/grand-humidor-earth-concept.webp",
   "./assets/grand-humidor-leather-black-concept.webp",

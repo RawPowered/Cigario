@@ -71,13 +71,14 @@ function RunNodeTests {
     foreach($line in $result){TestNote "NODE: $line"}
     if($LASTEXITCODE -ne 0){ Fail "Regression test failed: $file" }
   }
-  foreach($file in @('..\..\qa\test_grand_v082.cjs','..\..\qa\test_grand_vault_v082.cjs','..\..\tools\asset-gate.cjs')){
-    if($file -like '*asset-gate.cjs'){ $result=& $node.Source (Join-Path $Project 'tools\asset-gate.cjs') --self-test 2>&1 }
-    elseif($file -like '*test_grand_vault_v082.cjs'){ $result=& $node.Source (Join-Path $Project 'qa\test_grand_vault_v082.cjs') 2>&1 }
-    else { $result=& $node.Source (Join-Path $Project 'qa\test_grand_v082.cjs') 2>&1 }
+  foreach($test in @('test_grand_v082.cjs','test_grand_vault_v082.cjs','test_wood_finishes_v082.cjs')){
+    $result=& $node.Source (Join-Path $Project ('qa\'+$test)) 2>&1
     foreach($line in $result){TestNote "NODE: $line"}
-    if($LASTEXITCODE -ne 0){ Fail "Grand Studio regression failed: $file" }
+    if($LASTEXITCODE -ne 0){ Fail "Grand Studio regression failed: $test" }
   }
+  $result=& $node.Source (Join-Path $Project 'tools\asset-gate.cjs') --self-test 2>&1
+  foreach($line in $result){TestNote "NODE: $line"}
+  if($LASTEXITCODE -ne 0){ Fail 'Grand Studio asset-gate self-test failed' }
   TestNote 'PASS: Offline inventory, backend-contract and portable-vault Node.js regression suites'
 }
 function EnsureWrapper {

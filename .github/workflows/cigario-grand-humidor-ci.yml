@@ -1,0 +1,75 @@
+name: Cigario Grand Humidor Android validation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'offline/v0.8.2/**'
+      - '.github/workflows/cigario-grand-humidor-ci.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: grand-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug:
+    name: Offline tests and Android debug build
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: offline/v0.8.2/android-native/PROJECT
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Setup Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Install required Android SDK
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+        run: |
+          echo "SDK: $ANDROID_HOME"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Validate offline source and vault
+        run: |
+          node --check app/src/main/assets/web/app.js
+          node --check app/src/main/assets/web/experience/grand-studio.js
+          node qa/test_grand_v082.cjs
+          node qa/test_grand_vault_v082.cjs
+          node qa/test_wood_finishes_v082.cjs
+          node app/src/main/assets/web/qa/test_portable_v081.cjs
+          node app/src/main/assets/web/android/test_offline_logic.cjs
+      - name: Android debug APK
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+      - name: Package complete Windows build kit
+        run: python3 ../package_source.py "$RUNNER_TEMP/Cigario-Atelier-v082-Grand-Humidor-Windows-Source.zip"
+      - name: Upload Windows source kit
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cigario-Atelier-v082-grand-humidor-source
+          path: ${{ runner.temp }}/Cigario-Atelier-v082-Grand-Humidor-Windows-Source.zip
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload Android debug artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cigario-Atelier-v082-grand-humidor-debug
+          path: offline/v0.8.2/android-native/PROJECT/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
