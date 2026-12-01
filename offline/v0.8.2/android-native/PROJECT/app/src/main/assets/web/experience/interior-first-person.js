@@ -1,4 +1,4 @@
-/* Cigario V0.8.7: immersive first-person, position-bound cigar box WebGL study.
+/* Cigario V0.8.8: immersive architectural humidor world and 3D shelf navigation.
  * The cabinet is stationary. The viewpoint pans gently within its interior.
  * Interact with DOM box and slot controls so WebGL hit-testing never gates inventory.
  * 30 boxes maximum; only one selected 20-slot tray or cigar detail rendered at a time.
@@ -33,6 +33,7 @@ function geometry(choices){
  function label(id,x,y,z,w,h,text,style){
   quad(id,[[x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z]],[0,0,1],style?.band||'#775635','label',null,{text,style});
  }
+ root.CigarioVaultWorld?.build({quad,rect,rod,label},mode,opts.finish||{},opts.humidorName);
  if(mode==='rack'){
   // Fixed interior cabinet; the camera looks into an open lighted cavity.
   const finish=opts.finish||{};const stain=cleanColor(finish.stain||'#72513a');
@@ -94,15 +95,21 @@ uniform sampler2D uTex,uSurfaceTex;
 void main(){
  vec3 n=normalize(vN);
  vec3 key=normalize(vec3(-.47,.72,1.1));vec3 fill=normalize(vec3(.63,.16,.7));
- float diffuse=max(0.,dot(n,key))*.63+max(0.,dot(n,fill))*.21;
- float warmBounce=max(0.,dot(n,normalize(vec3(.0,-.7,.9))))*.09;
+ float diffuse=max(0.,dot(n,key))*.58+max(0.,dot(n,fill))*.24;
+ // Pooled warm shelf/sconce light without expensive shadow maps or external engine assets.
+ vec3 lampA=vec3(-3.8,1.78,-1.92)-vP;
+ vec3 lampB=vec3(3.8,1.78,-1.92)-vP;
+ vec3 ceilingLight=vec3(0.,3.32,4.2)-vP;
+ float warmBounce= max(dot(n,normalize(lampA)),0.)*(.68/(1.+.092*dot(lampA,lampA)))
+                  +max(dot(n,normalize(lampB)),0.)*(.68/(1.+.092*dot(lampB,lampB)))
+                  +max(dot(n,normalize(ceilingLight)),0.)*(.85/(1.+.055*dot(ceilingLight,ceilingLight)));
  float grain=sin(vP.x*(42.+uSpecies*4.)+sin(vP.y*11.)*2.)*.035+sin(vP.z*17.+vP.x*23.)*.024;
  vec3 base=uColor*(1.+uWood*grain);
  vec3 surface=texture2D(uSurfaceTex,vUV).rgb;
  base=mix(base,base*.35+surface*.65,uSurfaceOn*.86);
  float cavity=smoothstep(0.,.19,min(min(vUV.x,vUV.y),min(1.-vUV.x,1.-vUV.y)));
  float occlusion=mix(.78,1.,cavity);
- vec3 lit=base*(.27+diffuse+warmBounce)*uLight*occlusion;
+ vec3 lit=base*(.33+diffuse+warmBounce)*uLight*occlusion;
  float gloss=pow(max(dot(reflect(-key,n),normalize(vec3(0.,.0,1.))),0.),20.)*uGloss;
  lit+=vec3(1.,.86,.62)*gloss*.36 + base*uEmissive;
  if(uLabel>.5){vec4 tex=texture2D(uTex,vUV);lit=mix(lit,tex.rgb,tex.a);}
@@ -110,6 +117,20 @@ void main(){
  lit=pow(lit,vec3(.92));
  gl_FragColor=vec4(lit,1.);
 }`
+// Group surfaces with identical physical/material parameters. Legacy mesh-per-face
+// rendering had hundreds of draw calls; batching preserves label textures separately.
+function batches(items){
+ const out=[],index=new Map();
+ for(const part of items){
+  if(part.kind==='label'){out.push(part);continue;}
+  const style=part.extra?.style||{};
+  const key=[part.kind,part.color,part.extra?.surface||'',style.wood||'',style.sheen??'',part.extra?.glow??''].join('|');
+  let target=index.get(key);
+  if(!target){target={...part,id:'batch-'+out.length,vertices:[]};index.set(key,target);out.push(target);}
+  for(const value of part.vertices)target.vertices.push(value);
+ }
+ return out;
+}
 function compile(gl,type,code){const s=gl.createShader(type);gl.shaderSource(s,code);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const log=gl.getShaderInfoLog(s);gl.deleteShader(s);throw Error('3D shader error: '+log);}return s;}
 function materialLabel(doc,item){
  const canvas=doc.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d');if(!ctx)return canvas;
@@ -123,14 +144,14 @@ function materialLabel(doc,item){
 function create(element,opt){const canvas=element.querySelector('canvas');if(!canvas)return null;const gl=canvas.getContext('webgl',{antialias:true,alpha:false,depth:true,powerPreference:'low-power'});if(!gl)return null;
  const vs=compile(gl,gl.VERTEX_SHADER,shaderV),fs=compile(gl,gl.FRAGMENT_SHADER,shaderF);const program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('3D shader link failed');gl.deleteShader(vs);gl.deleteShader(fs);
  const fields={pos:gl.getAttribLocation(program,'aPos'),normal:gl.getAttribLocation(program,'aNormal'),uv:gl.getAttribLocation(program,'aUV'),projection:gl.getUniformLocation(program,'uProjection'),view:gl.getUniformLocation(program,'uView'),color:gl.getUniformLocation(program,'uColor'),light:gl.getUniformLocation(program,'uLight'),wood:gl.getUniformLocation(program,'uWood'),species:gl.getUniformLocation(program,'uSpecies'),gloss:gl.getUniformLocation(program,'uGloss'),emissive:gl.getUniformLocation(program,'uEmissive'),label:gl.getUniformLocation(program,'uLabel'),tex:gl.getUniformLocation(program,'uTex'),surface:gl.getUniformLocation(program,'uSurfaceTex'),surfaceOn:gl.getUniformLocation(program,'uSurfaceOn')};
- const geom=geometry(opt),parts=[],textures=[];
- for(const part of geom){const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(part.vertices),gl.STATIC_DRAW);const entry={...part,buffer,count:part.vertices.length/8,texture:null};
+ const geom=geometry(opt),mesh=batches(geom),parts=[],textures=[];
+ for(const part of mesh){const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(part.vertices),gl.STATIC_DRAW);const entry={...part,buffer,count:part.vertices.length/8,texture:null};
   if(part.kind==='label'){const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,materialLabel(root.document,part));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);entry.texture=texture;textures.push(texture);}
   parts.push(entry);
  }
  const light=(opt.finish||{}).lighting==='gallery-neutral'?[1.08,1.06,1.03]:(opt.finish||{}).lighting==='soft-amber'?[1.15,.89,.69]:[1.16,1.02,.83];
  const quality=root.CigarioImmersiveQuality?.get?.()||{dpr:1.3,cap:1250};
- const surfaceNames=['cedar','suede','leather','velvet','felt','plush','marble','graphite','satin'];
+ const surfaceNames=['cedar','suede','leather','velvet','felt','plush','marble','graphite','satin','vault-walnut','vault-stone','vault-plaster','vault-leather'];
  const materials=Object.create(null);let dead=false,frame=0;
  const fallbackPixel=new Uint8Array([158,144,118,255]);
  for(const material of surfaceNames){
@@ -145,13 +166,15 @@ function create(element,opt){const canvas=element.querySelector('canvas');if(!ca
    const image=new root.Image();image.decoding='async';
    image.onload=()=>{if(dead)return;try{gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);request();}catch(_){/* Retain safe 1px texture on unsupported GPU. */}};
    image.onerror=()=>{/* Uses local fallback texel; offline inventory remains available. */};
-   image.src='assets/material-'+material+'-v087.webp';
+   image.src=material.startsWith('vault-')?'assets/material-'+material+'-v088.webp':'assets/material-'+material+'-v087.webp';
   }
  }
  const levels={top:1.5,middle:0,bottom:-1.5};
  const targetLevel=opt.mode==='rack'?(levels[opt.zone]??0):0;
  let viewLevel=opt.mode==='rack'&&opt.initial?.mode==='rack'?(levels[opt.initial.zone]??targetLevel):targetLevel;
- let current={yaw:0,pitch:0,zoom:1},target={yaw:0,pitch:0,zoom:1};
+ const saved=opt.initial?.mode===opt.mode?opt.initial:null;
+ let current={yaw:clamp(Number(saved?.yaw)||0,-.72,.72),pitch:clamp(Number(saved?.pitch)||0,-.48,.48),zoom:clamp(Number(saved?.zoom)||1,.66,1.44),slide:clamp(Number(saved?.slide)||0,-1.45,1.45)};
+ let target={...current};
  const reduced=()=>root.CigarioDisplay?.get?.()?.motion==='reduce'||root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  function draw(){if(dead)return;
   const box=canvas.getBoundingClientRect(),dpr=Math.min(root.devicePixelRatio||1,quality.dpr||1.3);
@@ -159,13 +182,14 @@ function create(element,opt){const canvas=element.querySelector('canvas');if(!ca
   const w=Math.max(1,Math.min(limit,Math.round(box.width*dpr)));
   const h=Math.max(1,Math.min(limit,Math.round(box.height*dpr)));
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}
-  const aspect=w/h,fov=opt.mode==='cigar'?.70:.83;
-  const ideal=opt.mode==='rack'?6.9:opt.mode==='cigar'?7.1:Math.max(6.7,4.9/(2*Math.tan(fov/2)*Math.max(aspect,.25)));
+  const aspect=w/h,fov=opt.mode==='cigar'?.78:opt.mode==='rack'?.94:.86;
+  const ideal=opt.mode==='rack'?Math.max(6.3,4.25/(2*Math.tan(fov/2)*Math.max(aspect,.3))*.95)
+    :opt.mode==='cigar'?6.5:Math.max(6.4,4.4/(2*Math.tan(fov/2)*Math.max(aspect,.3))*.96);
   const dist=ideal*current.zoom;
   const level=opt.mode==='rack'?viewLevel:0;
-  const eye=[0,level+.08,dist];
-  const look=[Math.sin(current.yaw)*4.6,level+.08+Math.sin(current.pitch)*3.1,-.6];
-  gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.clearColor(.038,.046,.041,1);
+  const eye=[current.slide,opt.mode==='rack'?-.83+level*.13:-.36,dist];
+  const look=[current.slide+Math.sin(current.yaw)*4.6,level*.88+Math.sin(current.pitch)*3.2,-1.18];
+  gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.clearColor(.25,.18,.13,1);
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);
   gl.uniformMatrix4fv(fields.projection,false,perspective(fov,aspect,.1,40));gl.uniformMatrix4fv(fields.view,false,lookAt(eye,look));
   gl.uniform3fv(fields.light,light);gl.uniform1i(fields.tex,0);gl.uniform1i(fields.surface,1);
@@ -178,7 +202,7 @@ function create(element,opt){const canvas=element.querySelector('canvas');if(!ca
    gl.uniform1f(fields.wood,part.kind==='wood'?1:0);
    gl.uniform1f(fields.species,Math.max(0,['oak','walnut','cedar','mahogany','cherry','ebony','teak','maple'].indexOf(part.extra?.style?.wood||'oak')));
    gl.uniform1f(fields.gloss,part.kind==='wood'?Number(part.extra?.style?.sheen??45)/100:part.kind==='metal'?.8:part.kind==='lining'&&part.extra?.surface==='marble'?.64:.08);
-   gl.uniform1f(fields.emissive,part.kind==='metal'?.15:0);
+   gl.uniform1f(fields.emissive,part.extra?.glow|| (part.kind==='metal'?.13:0));
    gl.uniform1f(fields.label,part.kind==='label'?1:0);
    const texName=part.extra?.surface;
    gl.uniform1f(fields.surfaceOn,texName&&materials[texName]?1:0);
@@ -186,28 +210,53 @@ function create(element,opt){const canvas=element.querySelector('canvas');if(!ca
    if(part.texture){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,part.texture);}
    gl.drawArrays(gl.TRIANGLES,0,part.count);
   }
+  // Accessible DOM action points are projected onto the REAL world bay positions.
+  const points=element.querySelectorAll?.('[data-world-slot]')||[];
+  if(points.length&&root.CigarioVaultWorld?.layout){
+   const places=root.CigarioVaultWorld.layout(opt.boxes);
+   const projection=perspective(fov,aspect,.1,40),view=lookAt(eye,look);
+   const mul=(m,x,y,z,h)=>[m[0]*x+m[4]*y+m[8]*z+m[12]*h,m[1]*x+m[5]*y+m[9]*z+m[13]*h,m[2]*x+m[6]*y+m[10]*z+m[14]*h,m[3]*x+m[7]*y+m[11]*z+m[15]*h];
+   for(const node of points){const item=places[Number(node.dataset.worldSlot)];if(!item){node.hidden=true;continue;}
+    const v=mul(view,item.x,item.y,item.z,1),c=mul(projection,...v);
+    const visible=c[3]>.05&&Math.abs(c[0]/c[3])<.95&&Math.abs(c[1]/c[3])<.88;
+    node.hidden=!visible;if(visible){node.dataset.projected='true';node.style.left=(50+50*c[0]/c[3]).toFixed(2)+'%';node.style.top=(50-50*c[1]/c[3]).toFixed(2)+'%';}
+   }
+  }
  }
- function step(){frame=0;if(dead)return;let moving=false;for(const k of ['yaw','pitch','zoom']){
+ function step(){frame=0;if(dead)return;let moving=false; for(const k of ['yaw','pitch','zoom','slide']){
   const delta=target[k]-current[k];if(Math.abs(delta)>.001){current[k]+=reduced()?delta:delta*.20;moving=true;}else current[k]=target[k];}
   const levelDelta=targetLevel-viewLevel;if(Math.abs(levelDelta)>.002){viewLevel+=reduced()?levelDelta:levelDelta*.16;moving=true;}else viewLevel=targetLevel;
   draw();if(moving)request();
  }
  function request(){if(!frame&&!dead&&(!root.document?.hidden))frame=root.requestAnimationFrame(step);}
- function pan(dx,dy){target.yaw=clamp(target.yaw-dx*.0028,-.46,.46);target.pitch=clamp(target.pitch-dy*.0024,-.30,.30);request();}
- function scale(delta){target.zoom=clamp(target.zoom+delta,.79,1.25);request();}
- function reset(){target={yaw:0,pitch:0,zoom:1};request();}
- const listeners=[];const on=(target,name,fn,opt)=>{target.addEventListener(name,fn,opt);listeners.push([target,name,fn,opt]);};const points=new Map();let pinch=0;
+ function pan(dx,dy){target.yaw=clamp(target.yaw-dx*.0030,-.72,.72);target.pitch=clamp(target.pitch-dy*.0028,-.48,.48);request();}
+ function scale(delta){target.zoom=clamp(target.zoom+delta,.66,1.44);request();}
+ function reset(){target={yaw:0,pitch:0,zoom:1,slide:0};request();}
+ function move(direction){
+  if(direction==='left'||direction==='right')target.slide=clamp(target.slide+(direction==='left'?-.25:.25),-1.45,1.45);
+  else if(direction==='forward'||direction==='back')target.zoom=clamp(target.zoom+(direction==='forward'?-.07:.07),.66,1.44);
+  else return false;
+  request();return true;
+ }
+ const listeners=[];const on=(target,name,fn,opt)=>{if(!target?.addEventListener)return;target.addEventListener(name,fn,opt);listeners.push([target,name,fn,opt]);};const points=new Map();let pinch=0;
  const measure=()=>{const arr=[...points.values()];return arr.length<2?0:Math.hypot(arr[0].x-arr[1].x,arr[0].y-arr[1].y);};
  on(canvas,'pointerdown',ev=>{points.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});canvas.setPointerCapture?.(ev.pointerId);if(points.size>=2)pinch=measure();});
  on(canvas,'pointermove',ev=>{const p=points.get(ev.pointerId);if(!p)return;points.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});if(points.size>1){const next=measure();if(pinch)scale((pinch-next)*.003);pinch=next;}else pan(ev.clientX-p.x,ev.clientY-p.y);});
  for(const name of ['pointerup','pointercancel'])on(canvas,name,ev=>points.delete(ev.pointerId));
- on(canvas,'keydown',ev=>{const key={ArrowUp:[0,-16],ArrowDown:[0,16],ArrowLeft:[-16,0],ArrowRight:[16,0]}[ev.key];if(key){ev.preventDefault();pan(...key);}if(ev.key==='Home'){ev.preventDefault();reset();}});
+ on(canvas,'keydown',ev=>{
+  const key={ArrowUp:[0,-16],ArrowDown:[0,16],ArrowLeft:[-16,0],ArrowRight:[16,0]}[ev.key];
+  if(key){ev.preventDefault();pan(...key);}
+  if(['a','A','d','D'].includes(ev.key)){ev.preventDefault();target.slide=clamp(target.slide+(ev.key.toLowerCase()==='a' ?-.19:.19),-1.45,1.45);request();}
+  if(['w','W','s','S'].includes(ev.key)){ev.preventDefault();scale(ev.key.toLowerCase()==='w' ?-.06:.06);}
+  if(ev.key==='Home'){ev.preventDefault();reset();}
+ });
  on(canvas,'wheel',ev=>{ev.preventDefault();scale(Math.sign(ev.deltaY)*.05);},{passive:false});
+ on(root,'resize',request);on(root.visualViewport,'resize',request);on(root.document,'visibilitychange',()=>{if(!root.document.hidden)request();});
  const lost=ev=>{ev.preventDefault();dead=true;const stage=canvas.closest('.interior-stage');stage?.classList.add('interior-unavailable');const status=stage?.querySelector('[data-interior-fallback]');if(status)status.textContent='3D graphics paused. Your collection remains available in standard library mode.';};on(canvas,'webglcontextlost',lost);
- request();return {mode:opt.mode,renderGroups:parts.length,triangles:parts.reduce((n,p)=>n+p.count/3,0),pan,scale,reset,destroy(){dead=true;if(frame)root.cancelAnimationFrame(frame);for(const [target,n,fn,opts]of listeners)target.removeEventListener(n,fn,opts);try{for(const p of parts)gl.deleteBuffer(p.buffer);for(const t of textures)gl.deleteTexture(t);gl.deleteProgram(program);}catch(_){/* Lost GPU context: browser already reclaimed buffers. */}},snapshot(){return {...current,mode:opt.mode,zone:opt.zone,viewLevel};}};
+ request();return {mode:opt.mode,renderGroups:parts.length,drawCalls:parts.length,triangles:parts.reduce((n,p)=>n+p.count/3,0),pan,scale,reset,move,destroy(){dead=true;if(frame)root.cancelAnimationFrame(frame);for(const [target,n,fn,opts]of listeners)target.removeEventListener(n,fn,opts);try{for(const p of parts)gl.deleteBuffer(p.buffer);for(const t of textures)gl.deleteTexture(t);gl.deleteProgram(program);}catch(_){/* Lost GPU context: browser already reclaimed buffers. */}},snapshot(){return {...current,mode:opt.mode,zone:opt.zone,viewLevel,renderGroups:parts.length,drawCalls:parts.length,triangles:parts.reduce((n,p)=>n+p.count/3,0)};}};
 }
 let active=null;
 function unmount(){active?.destroy();active=null;}
 function mount(element,options){unmount();try{if(!element)return false;const scene=create(element,options||{});if(!scene){element.classList.add('interior-unavailable');return false;}active=scene;return true;}catch(err){element?.classList.add('interior-unavailable');const fallback=element?.querySelector('[data-interior-fallback]');if(fallback)fallback.textContent='3D graphics are unavailable. Use the box and slot buttons below; your inventory is safe.';return false;}}
-root.CigarioInterior3D=Object.freeze({geometry,mount,unmount,active:()=>!!active,diagnostics:()=>active?.snapshot()||null,reset:()=>active?.reset(),version:'0.8.7-immersive'});
+root.CigarioInterior3D=Object.freeze({geometry,mount,unmount,active:()=>!!active,diagnostics:()=>active?.snapshot()||null,reset:()=>active?.reset(),move:direction=>active?.move(direction),version:'0.8.8-world'});
 })(window);

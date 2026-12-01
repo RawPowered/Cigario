@@ -1,26 +1,25 @@
-CIGARIO ATELIER 0.8.7 — IMMERSIVE SHOWCASE
+CIGARIO ATELIER 0.8.8 — GRAND VAULT WORLD REPAIR
 
-RELEASE TYPE: Android debug build + complete source-verifiable Windows build kit
-STATUS: Experimental immersive 3D; Android device graphics, FPS and touch qualification pending
+This release fixes two practical defects reported in v0.8.7:
+- The former 3D showroom drew a shallow cabinet on a blank near-black background.
+- The fullscreen overlay could inherit the application's desktop 450px width constraint.
 
-WHAT'S NEW
-- Full-screen first-person humidor room; no cabinet rotation
-- Native Android immersive status/navigation bar handling and one-tap Return to Library
-- Camera gaze smoothing and eased transitions between shelf levels
-- Nine original offline material textures: velvet, suede, felt, plush, leather, cedar, marble, graphite and satin
-- Plush-style empty + positions and polished tray/box interface; 20 slots per cigar box, 30 boxes per humidor
-- Balanced, Showcase and Battery graphics tiers with capped pixel ratio
-- Existing cigar labels, individualized box styles, inventory event history and backup formats preserved
+NEW
+- Walk-in architectural vault with visible floor, walls, ceiling, cabinets and warm lighting.
+- Four original local material textures: walnut, limestone, warm plaster, upholstered leather.
+- 30 actual box positions with aligned world-space + and box hotspots per selected tier.
+- Touch camera navigation and guided movement controls, mouse, keyboard WASD, pinch/wheel.
+- Default middle-gallery entry, collapsed box drawer, responsive fullscreen CSS fix.
+- WebGL material batching for fewer draw calls, native fullscreen bridge preserved.
 
-NOT INCLUDED
-- A physically ray-traced AAA engine, scanned photogrammetry, calibrated PBR, real sensor readings or measured hardware FPS
-- Network capability, commerce integrations, external image CDN, or server-side storage
+UNCHANGED / SAFE
+- Same offline 30-box x 20-slot schema, stock ledger, history and archive support.
+- Three presentation quality tiers; immediate Return to Library and Android Back.
+- No Internet permission, external assets, network tracking or fake inventory.
 
-INSTALLATION
-1. Export and verify your personal .cigario backup before installing.
-2. Extract the ZIP fully and run BUILD-APP.cmd on Windows with the required SDKs.
-3. Or use APK-OUTPUT/Cigario-Atelier-0.8.7-87-debug.apk for a test install.
-4. Debug APK signatures may differ; do not uninstall an existing installation until backup restoration is tested.
-5. Verify actual Android graphics, gesture navigation, hardware Back and phone thermals.
+STATUS
+- Automated JS/Node regressions and Android debug compilation must pass for the ZIP to be called validated.
+- The room is an improved WebGL1 foundation, not production-qualified AAA graphics.
+- Actual GPU visuals, true fullscreen, input sensitivity and thermals require testing on Android devices.
 
-The official V0.8.7 plan and test gates are in PROJECT/docs/V087_IMMERSIVE_SHOWCASE.md.
+Before replacing your installation, export and verify a portable .cigario backup.

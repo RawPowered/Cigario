@@ -42,3 +42,6 @@ The selected humidor 3D Library no longer rotates the exterior cabinet. You look
 ## V0.8.7 Immersive Showcase
 
 The 3D library now enters a viewport-filling first-person humidor with native Android immersive bars, always-visible return-to-library, eased shelf gaze, nine original offline luxury material textures and a velvet/marble/felt/plush slot tray. A separate local graphics-quality control caps resolution for battery. Old inventory, box styling and portable archives are unchanged. See `docs/V087_IMMERSIVE_SHOWCASE.md` for scope, Android/manual gates and QA limitations.
+## V0.8.8 Grand Vault World
+
+The WebGL scene now renders an actual architectural room surrounding the stock-backed box bays. Four original offline material WebPs, world-projected 3D shelf action markers, responsive fullscreen layout and camera controls replace the former black backdrop. Run `node qa/test_vault_world_v088.cjs` and see `docs/V088_GRAND_VAULT_WORLD.md`. This is a functional scene repair, **not** photorealistic AAA qualification; mobile visual/thermal validation remains open.

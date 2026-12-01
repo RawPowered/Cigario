@@ -107,8 +107,8 @@ const snapshot=user.read('JSON.stringify(db)');check('demo source retained with 
 user.click({collectionSwitch:'personal'});
 check('personal storage remains empty',user.read('sumStock()')===0&&user.read('db.humidors[0].boxes.length')===0);
 user.click({enterHumidor:'hum-main',enterView:'3d'});
-check('personal offers 10 empty box positions in initial zone',user.app.innerHTML.match(/data-inside-add-box="top"/g)?.length===10);
-user.click({insideAddBox:'top'});
+check('personal offers 10 empty box positions in initial zone',user.app.innerHTML.match(/data-inside-add-box="middle"/g)?.length===10);
+user.click({insideAddBox:'middle'});
 check('quick add creates empty box without fabricated cigars',user.read('db.humidors[0].boxes.length')===1&&user.read('sumStock()')===0);
 check('personal new box shows 20 plus controls',user.app.innerHTML.match(/class="interior-slot empty"/g)?.length===20);
 user.click({insideSlot:'0'});
@@ -147,7 +147,7 @@ gpuTest.unmount();
 check('scene cleanup releases every buffer and program',deletedBuffers>0&&deletedProgram===1);
 check('selected-box WebGL render and text atlas',gpuTest.mount(panel,{mode:'box',box:{...demo.humidors[0].boxes[0],slots:demo.humidors[0].boxes[0].slots.map(s=>s?{...s,name:'Example Maduro'}:null)}}));
 while(pending.length)pending.shift()();
-check('gl uses offline generated name textures',drawCalls>300&&gpuTest.diagnostics().mode==='box');
+check('gl batches surfaces while keeping individual name textures',drawCalls>20&&gpuTest.diagnostics().mode==='box'&&gpuTest.diagnostics().drawCalls<150);
 gpuTest.unmount();
 check('gpu label textures cleaned on unmount',deletedTextures>0&&deletedProgram===2);
 

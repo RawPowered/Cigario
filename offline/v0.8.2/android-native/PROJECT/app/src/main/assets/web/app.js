@@ -104,7 +104,7 @@ let db=load();
 const app=document.getElementById('app');
 // Track the loaded snapshot once; later user edits will be recorded as local-only pending revisions.
 if(collectionMode==='personal')try{window.CigarioIntegration?.commitLocal(db);}catch(err){loadWarning=String(err?.message||err);}
-let st={visualHumidorId:'hum-main',screen:collectionMode?'home':'setup',selected:'san-marco',lotId:db.lots[0]?.id||'',query:'',wrapper:'All',vitola:'All',inventoryQuery:'',humidorFilter:'all',locationFilter:'',sort:'recent',renameId:'',reviewTab:'overview',reviewRating:4,reviewMode:'quick',qty:1,format:'Single',notice:loadWarning,accepted:localStorage.getItem('cigario-age-21')==='yes',backupText:'',backupMode:'json',journalPage:0,grandPhotoCigarId:'san-marco',grandFinishHumidorId:db.humidors[0]?.id||'hum-main',cabinetViewState:null,cabinetMountedHumidorId:null,cabinetPreviewMode:'concept',collectionView:'library',roomView:'library',activeHumidorId:db.humidors[0]?.id||'',roomTier:'all',lotOrigin:'humidor',setupSeen:false,insideBoxId:null,insideSlot:null,insideInspect:false,insidePicker:null,insideZone:'top',insideStyleBox:false,insideStyleCigar:false,insideRenameBox:false,insideCamera:null};
+let st={visualHumidorId:'hum-main',screen:collectionMode?'home':'setup',selected:'san-marco',lotId:db.lots[0]?.id||'',query:'',wrapper:'All',vitola:'All',inventoryQuery:'',humidorFilter:'all',locationFilter:'',sort:'recent',renameId:'',reviewTab:'overview',reviewRating:4,reviewMode:'quick',qty:1,format:'Single',notice:loadWarning,accepted:localStorage.getItem('cigario-age-21')==='yes',backupText:'',backupMode:'json',journalPage:0,grandPhotoCigarId:'san-marco',grandFinishHumidorId:db.humidors[0]?.id||'hum-main',cabinetViewState:null,cabinetMountedHumidorId:null,cabinetPreviewMode:'concept',collectionView:'library',roomView:'library',activeHumidorId:db.humidors[0]?.id||'',roomTier:'all',lotOrigin:'humidor',setupSeen:false,insideBoxId:null,insideSlot:null,insideInspect:false,insidePicker:null,insideZone:'middle',insideStyleBox:false,insideStyleCigar:false,insideRenameBox:false,insideCamera:null};
 const uuid=()=>('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
 const getHumidor=hid=>db.humidors.find(h=>h.id===hid)||{id:hid,name:'Unknown Humidor',notes:''};
 const locLabel=l=>getHumidor(l.humidorId).name+(l.location?' · '+l.location:'');
@@ -372,11 +372,11 @@ function render(){
  if(!collectionMode)st.screen='setup';
  const screens={setup,home,search,detail,add,humidor,'humidor-room':humidorRoom,humidors,studio:grandStudio,lot,edit,transfer,adjust,journal,scan,account,appearance,reading,backup,readiness};const content=(screens[st.screen]||home)();
 const dock=st.screen==='detail'?`<div class="action-dock"><button class="primary" data-go="add">${icon('box',18)} Add to Humidor</button></div>`:st.screen==='add'?`<div class="action-dock"><button class="primary" type="submit" form="add-form">${icon('box',18)} Save to Inventory</button></div>`:st.screen==='appearance'?`<div class="action-dock"><button class="primary" data-apply-theme="1">Apply selected finish</button></div>`:'';
-app.innerHTML=`<div class="app-layout">${header()}<main class="page ${dock?'page-with-dock':''} ${routeMotion}" data-screen="${e(st.screen)}">${content}</main>${dock}${st.screen==='setup'?'':navbar()}<span class="sample-tag">CIGARIO v0.8.7 · ${collectionMode==='demo'?'SAMPLE COLLECTION':collectionMode==='personal'?'MY COLLECTION':'SELECT A COLLECTION'}</span>${st.notice?`<div class="toast" role="status" aria-live="polite">${e(st.notice)}</div>`:''}</div><span class="desktop-message">CIGARIO · MOBILE DESIGN PREVIEW</span>`;routeMotion='';if(st.screen==='humidor-room'&&st.roomView==='3d'){
+app.innerHTML=`<div class="app-layout">${header()}<main class="page ${dock?'page-with-dock':''} ${routeMotion}" data-screen="${e(st.screen)}">${content}</main>${dock}${st.screen==='setup'?'':navbar()}<span class="sample-tag">CIGARIO v0.8.8 · ${collectionMode==='demo'?'SAMPLE COLLECTION':collectionMode==='personal'?'MY COLLECTION':'SELECT A COLLECTION'}</span>${st.notice?`<div class="toast" role="status" aria-live="polite">${e(st.notice)}</div>`:''}</div><span class="desktop-message">CIGARIO · MOBILE DESIGN PREVIEW</span>`;routeMotion='';if(st.screen==='humidor-room'&&st.roomView==='3d'){
  const room=activeRoom(),box=boxesEngine.getBox(db,room?.id,st.insideBoxId),slot=box?.slots[st.insideSlot];
  const sceneMode=box?(st.insideInspect&&slot?'cigar':'box'):'rack';
  const namedBox=box?{...box,slots:box.slots.map(s=>s?{...s,name:findCigar(db.lots.find(l=>l.id===s.lotId)?.cigarId).name}:null)}:null;
- window.CigarioInterior3D?.mount(document.getElementById('cigario-interior-stage'),{mode:sceneMode,zone:st.insideZone,initial:st.insideCamera,boxes:boxesEngine.roomBoxes(db,room.id),box:namedBox,slot:slot?{...slot,name:findCigar(db.lots.find(l=>l.id===slot.lotId)?.cigarId).name}:null,finish:window.CigarioGrandStudio?.get(room.id)});
+ window.CigarioInterior3D?.mount(document.getElementById('cigario-interior-stage'),{mode:sceneMode,zone:st.insideZone,initial:st.insideCamera,boxes:boxesEngine.roomBoxes(db,room.id),humidorName:room.name,box:namedBox,slot:slot?{...slot,name:findCigar(db.lots.find(l=>l.id===slot.lotId)?.cigarId).name}:null,finish:window.CigarioGrandStudio?.get(room.id)});
  }
  if((st.screen==='studio'&&st.cabinetPreviewMode==='live')&&window.CigarioDisplay?.get()?.threeD===true){
  const id=st.screen==='studio'?st.grandFinishHumidorId:st.activeHumidorId;
@@ -400,6 +400,7 @@ function validateBackup(raw){
 app.addEventListener('click',ev=>{
  const el=ev.target.closest('button');if(!el)return;
  if(el.dataset.immersiveReset){window.CigarioInterior3D?.reset();return;}
+ if(el.dataset.vaultMove){window.CigarioInterior3D?.move(el.dataset.vaultMove);return;}
  if(el.dataset.immersiveQuality){window.CigarioImmersiveQuality?.cycle();render();return;}
  if(el.dataset.insideZone){st.insideZone=el.dataset.insideZone;st.insideBoxId=null;st.insideSlot=null;st.insideInspect=false;st.insidePicker=null;render();return;}
  if(el.dataset.insideAddBox){try{const h=activeRoom(),tier=el.dataset.insideAddBox,n=(h.boxes||[]).length+1;
@@ -425,7 +426,7 @@ app.addEventListener('click',ev=>{
  }
  if(el.dataset.enterHumidor){
   if(!db.humidors.some(h=>h.id===el.dataset.enterHumidor))return;
-  st.activeHumidorId=el.dataset.enterHumidor;st.grandFinishHumidorId=st.activeHumidorId;st.roomView=el.dataset.enterView==='3d'?'3d':'library';st.roomTier='all';st.placingLotId='';st.showShelfForm=false;st.insideBoxId=null;st.insideSlot=null;st.insideInspect=false;st.insidePicker=null;st.insideZone='top';
+  st.activeHumidorId=el.dataset.enterHumidor;st.grandFinishHumidorId=st.activeHumidorId;st.roomView=el.dataset.enterView==='3d'?'3d':'library';st.roomTier='all';st.placingLotId='';st.showShelfForm=false;st.insideBoxId=null;st.insideSlot=null;st.insideInspect=false;st.insidePicker=null;st.insideZone='middle';
   if(st.roomView==='3d')window.CigarioDisplay?.set('threeD',true);
   nav('humidor-room');return;
  }

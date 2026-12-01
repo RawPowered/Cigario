@@ -1,10 +1,10 @@
-CIGARIO ATELIER V0.8.7 — FIRST-PERSON BOX LIBRARY
+CIGARIO ATELIER V0.8.8 — GRAND VAULT WORLD REPAIR
 Experimental offline Android debug package | NOT production certified
 
 QUICK START: ANDROID DEVICE
 1. Extract the ZIP to a Windows folder, e.g. D:\Cigario086\.
 2. Precompiled Android debug APK (if included):
-     APK-OUTPUT\Cigario-Atelier-0.8.7-87-debug.apk
+     APK-OUTPUT\Cigario-Atelier-0.8.8-88-debug.apk
 3. On a test device, install the APK. If debug signing certificates differ,
    upgrading in place will fail; SAVE A VERIFIED .cigario EXPORT FIRST.
 4. Open My Collection -> a Humidor -> 3D Library. The interior cannot rotate.
@@ -29,4 +29,5 @@ IMPORTANT
 - Validate graphics fallback and archive restore before release.
 
 Documentation: PROJECT\docs\V086_FIRST_PERSON_BOX_LIBRARY.md
-V0.8.7 Immersive Showcase: Enter a humidor > 3D, use swipe to look and levels to browse, tap a cigar box to inspect its 20 slots, and tap Return to Library at top-left to exit. Android Back also exits immersive mode. Box lining includes nine optional original materials. For device QA see PROJECT/docs/V087_IMMERSIVE_SHOWCASE.md.
+V0.8.8 Immersive Showcase: Enter a humidor > 3D, use swipe to look and levels to browse, tap a cigar box to inspect its 20 slots, and tap Return to Library at top-left to exit. Android Back also exits immersive mode. Box lining includes nine optional original materials. For device QA see PROJECT/docs/V087_IMMERSIVE_SHOWCASE.md.
+GRAND VAULT WORLD (V0.8.8): In My Humidor, switch from Library to 3D. The new world shows architectural walls, floor, ceiling, real box bays and warm lighting. Tap a glowing box bay or + to open/create a box, use swipe/pinch or the guided movement controls to explore, and tap Return to Library to exit. The box drawer starts closed. Inventory remains unchanged by camera movement. See PROJECT/docs/V088_GRAND_VAULT_WORLD.md for device tests.

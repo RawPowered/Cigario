@@ -25,3 +25,13 @@ V0.8.7 IMMERSIVE DEVICE TESTS
 - Test touch look and zoom, shelf easing, box tray with 20 + controls and nine materials.
 - Switch all three graphics quality tiers; measure FPS/heat and context loss fallback.
 - Verify sample vs private collections, history/backup round trip, zero stock additions from styling.
+V0.8.8 FULLSCREEN & GRAND VAULT REQUIREMENTS
+- Test native Android and PWA desktop fullscreen (no narrow 450px frame on a desktop).
+- Verify complete 3D world and readable warm walls/floor/ceiling, not a black void.
+- Look in every direction and approach/retreat from shelves with touch gestures and on-screen arrows.
+- Tap each world-anchored box/+ point on all three levels; ensure correct real record opens.
+- Check material brightness/contrast under battery, balanced and showcase graphics modes.
+- Open a filled/empty cigar box; verify all 20 slots and optional velvet/plush/marble lining.
+- Back/Return to Library always restores normal status and navigation bars.
+- Check real device GPU memory, responsive touch input, frame rates and thermal behavior.
+- Confirm archive export/import stock totals and audit events unchanged after 3D interactions.
