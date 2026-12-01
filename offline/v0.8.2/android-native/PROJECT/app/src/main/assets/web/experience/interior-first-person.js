@@ -1,0 +1,136 @@
+/* Cigario V0.8.6: first-person, position-bound cigar box WebGL study.
+ * The cabinet is stationary. The viewpoint pans gently within its interior.
+ * Interact with DOM box and slot controls so WebGL hit-testing never gates inventory.
+ * 30 boxes maximum; only one selected 20-slot tray or cigar detail rendered at a time.
+ * Offline, WebGL 1, no dependencies, no external assets or inventory mutations.
+ */
+(function(root){
+'use strict';
+const PI=Math.PI,TAU=PI*2;
+const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+const cleanColor=v=>/^#[a-f\d]{6}$/i.test(v||'')?v:'#7a513b';
+const rgb=v=>[1,3,5].map(i=>parseInt(cleanColor(v).slice(i,i+2),16)/255);
+function identity(){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);}
+function perspective(fov,ratio,near,far){const f=1/Math.tan(fov/2),a=new Float32Array(16);a[0]=f/ratio;a[5]=f;a[10]=(far+near)/(near-far);a[11]=-1;a[14]=2*far*near/(near-far);return a;}
+function lookAt(eye,target){const sub=(a,b)=>a.map((v,i)=>v-b[i]);const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];const norm=a=>{const n=Math.hypot(...a)||1;return a.map(v=>v/n);};const z=norm(sub(eye,target)),x=norm(cross([0,1,0],z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-x.reduce((n,v,i)=>n+v*eye[i],0),-y.reduce((n,v,i)=>n+v*eye[i],0),-z.reduce((n,v,i)=>n+v*eye[i],0),1]);}
+const woodBase={oak:'#96714b',walnut:'#583727',cedar:'#b4774c',mahogany:'#763d32',cherry:'#965438',ebony:'#292524',teak:'#a07842',maple:'#c3a076'};
+const metalBase={'brushed-gold':'#d2ad70','aged-brass':'#a88246',graphite:'#454c4d',silver:'#b0b8bf'};
+const liningBase={cedar:'#a46b4c',suede:'#56483d',leather:'#3d3029',velvet:'#3b594b'};
+const wrapperBase={natural:'#a8764b',claro:'#d8ba82',colorado:'#965737',maduro:'#58362c',oscuro:'#30251f'};
+const defaults={wood:'walnut',stain:'#72513a',lining:'cedar',metal:'brushed-gold',sheen:48,monogram:''};
+function geometry(choices){
+ const items=[],opts=choices||{},mode=opts.mode||'rack',boxes=opts.boxes||[],box=opts.box||null;
+ function quad(id,points,n,color,kind,uv,extra){items.push({id,kind:kind||'wood',color,extra:extra||null,vertices:[0,1,2,0,2,3].flatMap(i=>[...points[i],...n,...(uv||[[0,0],[1,0],[1,1],[0,1]])[i]])});}
+ function rect(id,cx,cy,cz,w,h,d,color,kind,extra){
+  const x0=cx-w/2,x1=cx+w/2,y0=cy-h/2,y1=cy+h/2,z0=cz-d/2,z1=cz+d/2;
+  const sides=[[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1]],[[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[0,0,-1]],[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0]],[[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[1,0,0]],[[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0]],[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,-1,0]]];
+  for(const s of sides)quad(id,s.slice(0,4),s[4],color,kind,null,extra);
+ }
+ function rod(id,cx,cy,cz,len,r,color,kind,segments=12){
+  for(let i=0;i<segments;i++){const a=TAU*i/segments,b=TAU*(i+1)/segments;const points=[[cx-len/2,cy+Math.cos(a)*r,cz+Math.sin(a)*r],[cx+len/2,cy+Math.cos(a)*r,cz+Math.sin(a)*r],[cx+len/2,cy+Math.cos(b)*r,cz+Math.sin(b)*r],[cx-len/2,cy+Math.cos(b)*r,cz+Math.sin(b)*r]];
+   quad(id,points,[0,Math.cos((a+b)/2),Math.sin((a+b)/2)],color,kind,[[0,i/segments],[1,i/segments],[1,(i+1)/segments],[0,(i+1)/segments]]);}
+ }
+ function label(id,x,y,z,w,h,text,style){
+  quad(id,[[x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z]],[0,0,1],style?.band||'#775635','label',null,{text,style});
+ }
+ if(mode==='rack'){
+  // Fixed interior cabinet; the camera looks into an open lighted cavity.
+  const finish=opts.finish||{};const stain=cleanColor(finish.stain||'#72513a');
+  rect('interior-back',0,0,-.8,4.52,5.32,.13,'#262019','wood');
+  rect('interior-left',-2.28,0,-.32,.19,5.5,1.04,stain,'wood');
+  rect('interior-right',2.28,0,-.32,.19,5.5,1.04,stain,'wood');
+  rect('top-arch',0,2.78,.16,4.8,.34,1.12,stain,'wood');
+  rect('bottom-plinth',0,-2.78,.16,4.8,.33,1.12,stain,'wood');
+  for(let row=0;row<6;row++){
+   const y=2.18-row*.86-.39;
+   rect('shelf-'+row,0,y,-.22,4.4,.09,.85,stain,'wood');
+   rect('shelf-gold-'+row,0,y+.064,.18,4.3,.015,.07,'#c7a66c','metal');
+  }
+  const zones=['top','middle','bottom'];const positions=zones.flatMap(t=>{const group=boxes.filter(b=>b.tier===t).slice(0,10);return Array.from({length:10},(_,i)=>group[i]||null);});
+  for(let i=0;i<MAX_RENDER_BOXES;i++){
+   const b=positions[i];if(!b)continue;
+   const col=i%5,row=Math.floor(i/5);const x=-1.77+col*.885,y=2.11-row*.86;
+   const p=b.style||defaults,stainColor=cleanColor(p.stain||woodBase[p.wood]||'#765037');
+   rect('box-body-'+i,x,y,-.05,.79,.56,.62,stainColor,'wood',{style:p});
+   rect('box-inlay-'+i,x,y,.28,.70,.39,.013,liningBase[p.lining]||'#7e5a45','lining');
+   rect('box-inlay-frame-'+i,x,y+.22,.31,.72,.018,.04,metalBase[p.metal]||'#ad8d64','metal');
+   rect('box-clasp-'+i,x,y-.19,.323,.19,.07,.07,metalBase[p.metal]||'#d2ad70','metal');
+   label('box-label-'+i,x,y,.322,.57,.19,((p.monogram?p.monogram+' · ':'')+b.name).slice(0,40),{band:stainColor,ink:'#f7dfb6'});
+  }
+ }else if(mode==='box'&&box){
+  const style={...defaults,...(box.style||{})},stain=cleanColor(style.stain),lining=liningBase[style.lining]||'#795339',metal=metalBase[style.metal]||'#c5a36a';
+  rect('tray-body',0,0,-.20,4.62,3.60,.68,stain,'wood',{style});
+  rect('tray-lining',0,0,.15,4.24,3.24,.045,lining,'lining');
+  rect('tray-rim-top',0,1.68,.20,4.48,.12,.16,stain,'wood',{style});
+  rect('tray-rim-bottom',0,-1.68,.20,4.48,.12,.16,stain,'wood',{style});
+  rect('tray-rim-left',-2.19,0,.20,.12,3.36,.16,stain,'wood',{style});
+  rect('tray-rim-right',2.19,0,.20,.12,3.36,.16,stain,'wood',{style});
+  for(let i=0;i<SLOTS;i++){
+   const x=-1.67+(i%5)*.84,y=1.20-Math.floor(i/5)*.80;
+   rect('well-'+i,x,y,.196,.71,.66,.012,'#2b241f','well');
+   const slot=box.slots[i];if(!slot)continue;
+   const s=slot.style||{},col=wrapperBase[s.wrapper]||wrapperBase.natural;
+   rod('cigar-'+i,x,y,.40,.59,.09,col,'cigar',12);
+   rod('band-base-'+i,x,y,.411,.25,.097,s.band||'#80613c','metal',12);
+   label('cigar-label-'+i,x,y,.515,.51,.11,(s.label||slot.name||'CIGARIO').slice(0,40),s);
+  }
+  label('box-nameplate',0,-1.56,.34,1.98,.14,(style.monogram?style.monogram+' · ':'')+box.name,{band:metal,ink:'#171714'});
+ }else if(mode==='cigar'){
+  const slot=opts.slot||{},s=slot.style||{},col=wrapperBase[s.wrapper]||wrapperBase.natural;
+  rect('examine-back',0,0,-.35,4.8,2.5,.1,'#251f19','wood');
+  rect('examine-lining',0,0,-.20,4.25,2.12,.03,'#68503f','lining');
+  rod('hero-cigar',0,.09,.35,3.45,.28,col,'cigar',24);
+  rod('hero-band',0,.09,.36,1.45,.286,s.band||'#80613c','metal',24);
+  label('hero-label',0,.08,.665,2.30,.26,(s.label||slot.name||'CIGARIO').slice(0,40),s);
+ }
+ return items;
+}
+const MAX_RENDER_BOXES=30,SLOTS=20;
+const shaderV=`attribute vec3 aPos;attribute vec3 aNormal;attribute vec2 aUV;uniform mat4 uProjection,uView;varying vec3 vN;varying vec2 vUV;varying vec3 vP;void main(){vN=aNormal;vUV=aUV;vP=aPos;gl_Position=uProjection*uView*vec4(aPos,1.);}`;
+const shaderF=`precision mediump float;varying vec3 vN;varying vec2 vUV;varying vec3 vP;uniform vec3 uColor,uLight;uniform float uWood,uEmissive,uLabel,uSpecies,uGloss;uniform sampler2D uTex;void main(){float diff=max(.1,dot(normalize(vN),normalize(vec3(-.42,.78,1.2))));vec3 base=uColor;float freq=60.+uSpecies*7.;float grain=sin(vP.x*freq+sin(vP.y*19.)*2.)*.04+sin(vP.x*(26.+uSpecies*2.)+vP.z*13.)*.05;base*=1.-uWood*.12+uWood*grain;vec3 col=base*(.42+diff*.57)*uLight+uEmissive*base;col+=vec3(pow(max(diff,.0),12.)*uGloss*.20);if(uLabel>.5){vec4 tex=texture2D(uTex,vUV);col=mix(col,tex.rgb,tex.a);}gl_FragColor=vec4(col,1.);}`;
+function compile(gl,type,code){const s=gl.createShader(type);gl.shaderSource(s,code);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const log=gl.getShaderInfoLog(s);gl.deleteShader(s);throw Error('3D shader error: '+log);}return s;}
+function materialLabel(doc,item){
+ const canvas=doc.createElement('canvas');canvas.width=512;canvas.height=128;const ctx=canvas.getContext('2d');if(!ctx)return canvas;
+ const style=item.extra?.style||{},band=cleanColor(style.band||'#725036'),ink=cleanColor(style.ink||'#f8e7cb');
+ ctx.fillStyle=band;ctx.fillRect(0,0,512,128);ctx.strokeStyle='#efd4a280';ctx.lineWidth=5;ctx.strokeRect(9,9,494,110);
+ ctx.font='700 36px Georgia,serif';ctx.fillStyle=ink;ctx.textAlign='center';ctx.textBaseline='middle';
+ const text=String(item.extra?.text||'CIGARIO');const max=476;let size=36;
+ while(ctx.measureText(text).width>max&&size>16){size-=2;ctx.font='700 '+size+'px Georgia,serif';}
+ ctx.fillText(text,256,65,max);return canvas;
+}
+function create(element,opt){const canvas=element.querySelector('canvas');if(!canvas)return null;const gl=canvas.getContext('webgl',{antialias:true,alpha:false,depth:true,powerPreference:'low-power'});if(!gl)return null;
+ const vs=compile(gl,gl.VERTEX_SHADER,shaderV),fs=compile(gl,gl.FRAGMENT_SHADER,shaderF);const program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('3D shader link failed');gl.deleteShader(vs);gl.deleteShader(fs);
+ const fields={pos:gl.getAttribLocation(program,'aPos'),normal:gl.getAttribLocation(program,'aNormal'),uv:gl.getAttribLocation(program,'aUV'),projection:gl.getUniformLocation(program,'uProjection'),view:gl.getUniformLocation(program,'uView'),color:gl.getUniformLocation(program,'uColor'),light:gl.getUniformLocation(program,'uLight'),wood:gl.getUniformLocation(program,'uWood'),species:gl.getUniformLocation(program,'uSpecies'),gloss:gl.getUniformLocation(program,'uGloss'),emissive:gl.getUniformLocation(program,'uEmissive'),label:gl.getUniformLocation(program,'uLabel'),tex:gl.getUniformLocation(program,'uTex')};
+ const geom=geometry(opt),parts=[],textures=[];
+ for(const part of geom){const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(part.vertices),gl.STATIC_DRAW);const entry={...part,buffer,count:part.vertices.length/8,texture:null};
+  if(part.kind==='label'){const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,materialLabel(root.document,part));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);entry.texture=texture;textures.push(texture);}
+  parts.push(entry);
+ }
+ const light=(opt.finish||{}).lighting==='gallery-neutral'?[1,1,1]:(opt.finish||{}).lighting==='soft-amber'?[1,.78,.58]:[1,.88,.72];
+ let panX=0,panY=0,zoom=1,frame=0,dead=false;
+ function draw(){if(dead)return;const rect=canvas.getBoundingClientRect(),ratio=Math.min(root.devicePixelRatio||1,1.6),w=Math.max(1,Math.min(900,Math.round(rect.width*ratio))),h=Math.max(1,Math.min(900,Math.round(rect.height*ratio)));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.clearColor(.055,.055,.045,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);
+ const dist=(opt.mode==='rack'?7.1:opt.mode==='cigar'?5.9:6.8)*zoom;
+ const level=opt.mode==='rack'?({top:1.65,middle:0,bottom:-1.65}[opt.zone]??0):0;
+ const eye=[panX,level+panY+.05,dist],target=[panX*.2,level+panY*.2,0];gl.uniformMatrix4fv(fields.projection,false,perspective(opt.mode==='rack'?.80:.82,w/h,.1,35));gl.uniformMatrix4fv(fields.view,false,lookAt(eye,target));gl.uniform3fv(fields.light,light);gl.uniform1i(fields.tex,0);
+ for(const part of parts){gl.bindBuffer(gl.ARRAY_BUFFER,part.buffer);for(const [loc,len,off]of [[fields.pos,3,0],[fields.normal,3,12],[fields.uv,2,24]]){if(loc<0)continue;gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,len,gl.FLOAT,false,32,off);}gl.uniform3fv(fields.color,rgb(part.color));gl.uniform1f(fields.wood,part.kind==='wood'?1:0);gl.uniform1f(fields.species,Math.max(0,['oak','walnut','cedar','mahogany','cherry','ebony','teak','maple'].indexOf(part.extra?.style?.wood||'oak')));gl.uniform1f(fields.gloss,part.kind==='wood'?Number(part.extra?.style?.sheen??45)/100:part.kind==='metal'?.55:0);gl.uniform1f(fields.emissive,part.kind==='metal'?.12:0);gl.uniform1f(fields.label,part.kind==='label'?1:0);
+  if(part.texture){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,part.texture);}gl.drawArrays(gl.TRIANGLES,0,part.count);}
+ }
+ function request(){if(!frame&&!dead)frame=root.requestAnimationFrame(()=>{frame=0;draw();});}
+ function pan(dx,dy){panX=clamp(panX-dx*.006,-.55,.55);panY=clamp(panY+dy*.006,-.40,.40);request();}
+ function scale(delta){zoom=clamp(zoom+delta,.86,1.3);request();}
+ function reset(){panX=0;panY=0;zoom=1;request();}
+ const listeners=[];const on=(target,name,fn,opt)=>{target.addEventListener(name,fn,opt);listeners.push([target,name,fn,opt]);};const points=new Map();let pinch=0;
+ const measure=()=>{const arr=[...points.values()];return arr.length<2?0:Math.hypot(arr[0].x-arr[1].x,arr[0].y-arr[1].y);};
+ on(canvas,'pointerdown',ev=>{points.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});canvas.setPointerCapture?.(ev.pointerId);if(points.size>=2)pinch=measure();});
+ on(canvas,'pointermove',ev=>{const p=points.get(ev.pointerId);if(!p)return;points.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});if(points.size>1){const next=measure();if(pinch)scale((pinch-next)*.003);pinch=next;}else pan(ev.clientX-p.x,ev.clientY-p.y);});
+ for(const name of ['pointerup','pointercancel'])on(canvas,name,ev=>points.delete(ev.pointerId));
+ on(canvas,'keydown',ev=>{const key={ArrowUp:[0,-16],ArrowDown:[0,16],ArrowLeft:[-16,0],ArrowRight:[16,0]}[ev.key];if(key){ev.preventDefault();pan(...key);}if(ev.key==='Home'){ev.preventDefault();reset();}});
+ on(canvas,'wheel',ev=>{ev.preventDefault();scale(Math.sign(ev.deltaY)*.05);},{passive:false});
+ const lost=ev=>{ev.preventDefault();const stage=canvas.closest('.interior-stage');stage?.classList.add('interior-unavailable');};on(canvas,'webglcontextlost',lost);
+ request();return {mode:opt.mode,renderGroups:parts.length,triangles:parts.reduce((n,p)=>n+p.count/3,0),pan,scale,reset,destroy(){dead=true;if(frame)root.cancelAnimationFrame(frame);for(const [target,n,fn,opts]of listeners)target.removeEventListener(n,fn,opts);for(const p of parts)gl.deleteBuffer(p.buffer);for(const t of textures)gl.deleteTexture(t);gl.deleteProgram(program);},snapshot(){return {panX,panY,zoom,mode:opt.mode};}};
+}
+let active=null;
+function unmount(){active?.destroy();active=null;}
+function mount(element,options){unmount();try{if(!element)return false;const scene=create(element,options||{});if(!scene){element.classList.add('interior-unavailable');return false;}active=scene;return true;}catch(err){element?.classList.add('interior-unavailable');const fallback=element?.querySelector('[data-interior-fallback]');if(fallback)fallback.textContent='3D graphics are unavailable. Use the box and slot buttons below; your inventory is safe.';return false;}}
+root.CigarioInterior3D=Object.freeze({geometry,mount,unmount,active:()=>!!active,diagnostics:()=>active?.snapshot()||null,version:'0.8.6-first-person'});
+})(window);

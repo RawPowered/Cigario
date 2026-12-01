@@ -1,0 +1,38 @@
+'use strict';
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const dir=path.resolve(__dirname,'../app/src/main/assets/web');
+const callbacks=[];let frameId=0,drawCalls=0,compiled=0,destroyed=0;
+const methodNames=['enable','disable','depthFunc','clearColor','useProgram','attachShader','shaderSource','compileShader','linkProgram','activeTexture','bindTexture','texImage2D','texParameteri','generateMipmap','bindBuffer','bufferData','uniformMatrix4fv','uniform3fv','uniform1f','uniform1i','viewport','clear','depthMask','blendFunc','enableVertexAttribArray','vertexAttribPointer'];
+const gl={VERTEX_SHADER:1,FRAGMENT_SHADER:2,COMPILE_STATUS:3,LINK_STATUS:4,DEPTH_TEST:5,LEQUAL:6,COLOR_BUFFER_BIT:7,DEPTH_BUFFER_BIT:8,BLEND:9,SRC_ALPHA:10,ONE_MINUS_SRC_ALPHA:11,TEXTURE0:12,TEXTURE_2D:13,RGBA:14,UNSIGNED_BYTE:15,TEXTURE_MIN_FILTER:16,TEXTURE_MAG_FILTER:17,LINEAR:18,LINEAR_MIPMAP_LINEAR:19,TEXTURE_WRAP_S:20,TEXTURE_WRAP_T:21,CLAMP_TO_EDGE:22,REPEAT:23,ARRAY_BUFFER:24,STATIC_DRAW:25,FLOAT:26,TRIANGLES:27};
+for(const name of methodNames)gl[name]=()=>{};
+Object.assign(gl,{createShader:()=>({}),createProgram:()=>({}),createBuffer:()=>({}),createTexture:()=>({}),getShaderParameter:()=>true,getProgramParameter:()=>true,getAttribLocation:(prog,name)=>name==='aPosition'?0:name==='aNormal'?1:2,getUniformLocation:()=>({}),drawArrays:(mode,start,count)=>{assert.equal(mode,gl.TRIANGLES);assert.ok(count>0);drawCalls++;},deleteBuffer:()=>destroyed++,deleteTexture:()=>{},deleteProgram:()=>{},getShaderInfoLog:()=>'',getProgramInfoLog:()=>''});
+const canvasListeners={};const canvas={width:0,height:0,getContext:()=>gl,getBoundingClientRect:()=>({width:360,height:420}),addEventListener:(n,fn)=>canvasListeners[n]=fn,removeEventListener:(n)=>delete canvasListeners[n],setPointerCapture:()=>{},closest:()=>null};
+const elementListeners={};const element={querySelector:s=>s==='canvas'?canvas:null,addEventListener:(n,fn)=>elementListeners[n]=fn,removeEventListener:(n)=>delete elementListeners[n],classList:{add:()=>{}}};
+const root={devicePixelRatio:1,requestAnimationFrame:fn=>{callbacks.push(fn);return ++frameId;},cancelAnimationFrame:()=>{},Image:class{set src(x){assert.ok(x.startsWith('assets/wood-grain-')&&x.endsWith('.svg'));}},CigarioDisplay:{get:()=>({motion:'reduce'})}};
+root.window=root;root.document={};
+vm.runInNewContext(fs.readFileSync(path.join(dir,'experience/grand-live.js'),'utf8'),root);
+const api=root.CigarioCabinetLive;assert.ok(api);const geom=api.geometry();const groups=Object.keys(geom),triangles=groups.reduce((a,k)=>a+geom[k].count/3,0);assert.ok(groups.length>12&&groups.length<=65);assert.ok(triangles>1000&&triangles<90000);
+for(const [name,g]of Object.entries(geom)){assert.equal(g.count%3,0,name);assert.equal(g.data.length,g.count*8,name);assert.ok(g.data.every(Number.isFinite),name);}
+assert.ok(groups.includes('door_left_glass')&&groups.includes('door_right_glass'));
+assert.equal(api.mount(element,{wood:'oak',stain:'#98704c',glass:'clear'}),true);
+while(callbacks.length)callbacks.shift()();
+assert.equal(drawCalls,groups.length);
+const before=api.diagnostics();assert.equal(before.triangles,triangles);assert.equal(before.meshGroups,groups.length);
+// Drag rotates view; keyboard uses same bounded controls.
+canvasListeners.pointerdown({clientX:100,clientY:90,pointerId:1});canvasListeners.pointermove({clientX:310,clientY:210});
+assert.ok(Math.abs(api.diagnostics().yaw)<=.64);assert.ok(Math.abs(api.diagnostics().elevation)<=.34);
+canvasListeners.pointerup({pointerId:1});canvasListeners.pointerdown({clientX:100,clientY:100,pointerId:2});canvasListeners.pointerdown({clientX:200,clientY:100,pointerId:3});const firstZoom=api.diagnostics().zoom;canvasListeners.pointermove({clientX:250,clientY:100,pointerId:3});assert.ok(api.diagnostics().zoom<firstZoom,'Pinch should zoom');canvasListeners.pointerup({pointerId:2});canvasListeners.pointerup({pointerId:3});
+canvasListeners.pointerup({pointerId:1});
+const fake=(action,pressed)=>({target:{closest:()=>({dataset:{cabinetAction:action},getAttribute:()=>pressed?'true':'false',setAttribute:()=>{},set textContent(v){}})}});
+elementListeners.click(fake('left',false));elementListeners.click(fake('right',false));
+for(let i=0;i<18&&callbacks.length;i++)callbacks.shift()();
+assert.ok(api.diagnostics().doors.left<0&&api.diagnostics().doors.right>0);
+api.update({wood:'maple',stain:'#d0a678',lighting:'gallery-neutral',glass:'smoked',hardware:'graphite',sheen:90,grain:55});
+while(callbacks.length)callbacks.shift()();
+assert.ok(drawCalls>groups.length);
+api.unmount();assert.equal(api.isMounted(),false);assert.ok(destroyed>=groups.length);
+const sw=fs.readFileSync(path.join(dir,'service-worker.js'),'utf8'),html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),app=fs.readFileSync(path.join(dir,'app.js'),'utf8');
+const css=fs.readFileSync(path.join(dir,'experience/grand-live.css'),'utf8');assert.ok(css.includes('.grand-live-unavailable .grand-live-actions{display:none}'),'Dead buttons must be hidden when WebGL is unavailable');
+assert.ok(sw.includes('experience/grand-live.js')&&sw.includes('experience/grand-live.css'));assert.ok(html.includes('experience/grand-live.js')&&html.includes('experience/grand-live.css'));assert.ok(app.includes('data-cabinet-mode="live"')&&app.includes('grand-live-fallback'));
+assert.ok(!/fetch\(|XMLHttpRequest|https:\/\//.test(fs.readFileSync(path.join(dir,'experience/grand-live.js'),'utf8')));
+console.log(JSON.stringify({status:'PASS',checks:'3D geometry, draw groups, hinges, orbit, styles, teardown, offline bundles',groups:groups.length,triangles,drawCalls,mode:'opt-in experimental'}));

@@ -1,16 +1,31 @@
-CIGARIO ATELIER V0.8.2 — OFFLINE INSTALLATION VAULT + INTERACTIVE HUMIDOR
+CIGARIO ATELIER V0.8.6 — FIRST-PERSON BOX LIBRARY
+Experimental offline Android debug package | NOT production certified
 
-1. BEFORE INSTALLING: save a working V0.8.0 collection backup if you have real records.
-2. Extract the entire ZIP into a short folder, e.g. D:\SCRIPTS\Cigario081.
-3. Run BUILD-APP.cmd (requires Windows, Java and Android SDK 35). First build downloads Gradle dependencies.
-4. Find APK-OUTPUT\Cigario-Atelier-0.8.2-82-debug.apk after a successful build.
-5. With a USB-debugging phone attached, use CONNECTED-TEST.cmd to install and test.
-6. In app: Account → Appearance & Reading → toggle Interactive 3D presentation.
-7. In app: Account → Save / Restore Collection → Save Cigario file → choose Downloads / Files / your provider.
-8. For a private backup, set a 10+ character passphrase. It is not recoverable if forgotten.
-9. To restore: choose a .cigario file, enter the passphrase if encrypted, inspect the confirmation, then replace.
-10. If anything fails, send APK-OUTPUT\BUILD-LOG.txt, TEST-LOG.txt and DEVICE-LOGCAT.txt (when present).
+QUICK START: ANDROID DEVICE
+1. Extract the ZIP to a Windows folder, e.g. D:\Cigario086\.
+2. Precompiled Android debug APK (if included):
+     APK-OUTPUT\Cigario-Atelier-0.8.6-86-debug.apk
+3. On a test device, install the APK. If debug signing certificates differ,
+   upgrading in place will fail; SAVE A VERIFIED .cigario EXPORT FIRST.
+4. Open My Collection -> a Humidor -> 3D Library. The interior cannot rotate.
+5. Choose an upper/middle/lower level, create or open a cigar box.
+6. Tap + in an empty slot to place an existing recorded cigar; inspect an occupied slot.
+7. Each humidor supports 30 boxes (10 per level) and each box has 20 positions.
+8. Styling a box or cigar is OPTIONAL and never changes inventory stock.
+9. This is an experimental WebGL study, NOT the final photorealistic GLB.
 
-Same app ID as V0.8.0. In-place updating depends on using the same Android debug signing key.
-NO CLOUD ACCOUNT · NO CIGARIO API · NO INTERNET PERMISSION · NO LIVE SYNC.
-3D is an interactive CSS perspective preview, not a final high-fidelity WebGL mesh.
+REBUILD ON WINDOWS
+1. Keep BUILD-APP.cmd, BUILD.ps1, source.zip, source-manifest.json and
+   PROJECT/ together. Avoid editing hashed source files without a new manifest.
+2. Install Android SDK 35, JDK 17+ and Node.js.
+3. Run BUILD-APP.cmd. It performs offline JS regression tests and Gradle build.
+4. Use CONNECTED-TEST.cmd for physical device installation and logs.
+
+IMPORTANT
+- No Internet connection, remote account, or cloud APIs are used by this build.
+- The cigar collection and journals remain fully available with 3D off.
+- The first-person box library displays only explicit one-cigar-per-slot assignments.
+- No physical-device FPS, display fidelity or PBR scene approval is claimed.
+- Validate graphics fallback and archive restore before release.
+
+Documentation: PROJECT\docs\V086_FIRST_PERSON_BOX_LIBRARY.md

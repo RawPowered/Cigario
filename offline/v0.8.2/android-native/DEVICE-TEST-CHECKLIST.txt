@@ -1,14 +1,22 @@
-CIGARIO ATELIER v0.8.2 — DEVICE TEST
+CIGARIO ATELIER V0.8.6 — FIRST-PERSON BOX LIBRARY DEVICE GATES
 
-1. Export a v0.8.1 .cigario backup before upgrading; do not uninstall existing app unnecessarily.
-2. Build using BUILD-APP.cmd; keep APK-OUTPUT/BUILD-LOG.txt and TEST-LOG.txt.
-3. Run CONNECTED-TEST.cmd. Same Android app ID app.cigario.atelier.dev and build code 82.
-4. Open My Humidor: visually verify the Grand Humidor entry art is clearly described as a noninteractive visual target; stock ledger unchanged.
-5. Enter Grand Humidor Studio: select all four body finishes, glass, hardware, lighting, tray layout, wrapper and band selections.
-6. Close/relaunch: verify all settings persist and no internet is required.
-7. Use Camera app to take a picture; return to Cigario and choose that photo from device files as a cover.
-8. Save unencrypted .cigario; save password-protected .cigario. Confirm files exist in chosen location.
-9. Make a throwaway local change, restore protected file; verify humidors, history, journal, photo and cabinet settings.
-10. Verify 2D inventory remains accessible if 3D toggle is disabled. Actual photorealistic GLB 3D is NOT included in v0.8.2.
-11. Screenshots: portrait 360/390/430 logical widths if available, Earth/Leather Black/Marble White/Tobacco Brown.
-12. Report unexpected UI errors with DEVICE-LOGCAT.txt, BUILD-LOG.txt, TEST-LOG.txt and screenshots.
+[ ] Export an independently verified `.cigario` collection before installing a debug APK.
+[ ] Confirm the debug signature supports in-place upgrade; never uninstall data without a backup.
+[ ] Existing V0.8.5 personal inventory and shelf labels load unchanged with zero boxes.
+[ ] 3D Library is a fixed first-person interior. No exterior cabinet rotation, even with swipe and keyboard.
+[ ] Select upper, middle, lower levels. Each has 10 cigar-box positions, max 30 per humidor.
+[ ] Tap + in an empty box position: it creates a default box without changing stock.
+[ ] Open the box: exactly twenty positions are visible, including a + button for every empty one.
+[ ] Tap empty cigar slot -> select a recorded lot; cannot place more cigars than actual stock.
+[ ] Inspect occupied slot -> band name rendered on the 3D cigar; view correct lot and journal.
+[ ] Customize box wood/stain/lining/hardware/monogram, optionally, and restore after relaunch.
+[ ] Customize one cigar wrapper/band colors/name. Verify other cigars retain their own style.
+[ ] Consume/transfer a displayed cigar; stale slot is removed with zero-delta audit event.
+[ ] Export encrypted + plaintext .cigario, import on clean installation; all box positions/styles restored.
+[ ] Verify Demo collection remains separate from private collection across relaunch/restore.
+[ ] Test with WebGL disabled/context lost; full 20-slot buttons and Library still work.
+[ ] Test Android Back, portrait/landscape, 320x720, 390x844, 430x932, large fonts and reduced motion.
+[ ] Inspect touch sizes, lighting, box depth and actual 3D name legibility on physical Android hardware.
+[ ] Measure FPS, GPU memory, thermals, and repeat 30 room transitions with no orphaned resources.
+
+Automated tests do NOT certify physical WebGL rendering. The photorealistic GLB/PBR quality gate is still open.

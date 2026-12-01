@@ -1,0 +1,83 @@
+/* Cigario V0.8.5 — unified 2D/3D private humidor libraries. Offline; no new fonts. */
+.collection-title,.room-header{margin:9px 0 15px}
+.collection-title{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.collection-title h1{margin:6px 0 4px}
+.collection-title p,.room-header p{margin:0;color:var(--muted,#bec7ba);font-size:12px;line-height:1.5}
+.collection-title>.compact-action{flex:none;max-width:125px}
+.collection-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px;border-radius:11px;background:#101a15a8;border:1px solid #ad916651;margin:12px 0 16px}
+.collection-switch button{display:flex;gap:8px;align-items:center;justify-content:center;min-height:46px;border-radius:8px;background:transparent;border:1px solid transparent;color:var(--ivory,#f8ecd7);font-size:12px;font-weight:650}
+.collection-switch button svg{flex:none}
+.collection-switch button[aria-pressed=true]{background:linear-gradient(135deg,#ae8d57,#e0c296);color:#201c13;border-color:#f1d9a8}
+.collection-humidor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.collection-humidor-grid.mode-3d{grid-template-columns:repeat(2,minmax(0,1fr))}
+.collection-cabinet{position:relative;min-width:0;border:1px solid #ae8b606e;border-radius:11px;overflow:hidden;background:linear-gradient(140deg,#233b2b,#151e18);box-shadow:0 10px 26px #0004}
+.collection-cabinet img{display:block;width:100%;aspect-ratio:4/4.4;object-fit:cover;object-position:center;background:#1a211c}
+.collection-card-detail{padding:12px;display:flex;flex-direction:column;gap:5px}
+.collection-card-detail strong{font:19px/1.2 var(--serif,Georgia,serif)}
+.collection-card-detail>span{font-size:11px;color:var(--ivory2,#dfd4c2)}
+.collection-card-detail small{font-size:10px;line-height:1.4;color:var(--muted,#c4bda8);min-height:27px}
+.collection-card-detail .primary{margin-top:8px;min-height:42px;font-size:11px;padding:7px 10px}
+.collection-all-records,.collection-standard{border-top:1px solid #a9946e52;padding:14px 0}
+.collection-overline{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:7px 0 12px}
+.collection-overline h2,.collection-overline h3{margin:0;font:20px/1.2 var(--serif,Georgia,serif)}
+.collection-overline span{font-size:11px;color:var(--muted,#c9cabb)}
+.collection-explainer{padding:11px 14px;margin:9px 0 16px;border-left:3px solid #c3a16f;background:#8a7a5930;font-size:11px;line-height:1.6;color:inherit}
+.room-header{padding:13px 14px 15px;border:1px solid #b89b6b6a;background:linear-gradient(105deg,#1b3528,#16251ccf),url('../assets/texture-humidor-walnut.webp') center / cover;border-radius:11px}
+.room-header h1{font:28px/1.2 var(--serif,Georgia,serif);margin:7px 0 5px;color:#fff0d4}
+.room-header p{color:#eee0ca}
+.room-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.room-actions button{flex:1;min-width:120px;min-height:40px;background:#121f18c7;color:#efdfc6;border:1px solid #b49667a8;border-radius:8px;display:inline-flex;justify-content:center;align-items:center;gap:7px;padding:6px 9px;font-size:11px}
+.room-standard-stats{margin-bottom:14px;display:flex;align-items:baseline;gap:12px;padding:12px;border-radius:9px;background:#182b20;border:1px solid #75916a55}
+.room-standard-stats strong{font:32px/1.1 var(--serif,Georgia,serif);color:#edd1a0}.room-standard-stats span{font-size:12px}
+.shelf-pills{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0 14px}
+.shelf-pills button{background:#26352a;color:var(--ivory,#eee5d5);border:1px solid #9c87606e;border-radius:8px;min-height:40px;padding:7px 11px;font-size:11px}
+.shelf-pills button[aria-pressed=true]{background:#d9b17b;color:#201d18;font-weight:700}
+.shelf-pills button small{display:block;color:inherit;opacity:.78;font-size:10px;margin-top:4px;text-transform:capitalize}
+.room-lot-row{border-radius:12px;background:#29372b;padding:3px}.room-lot-row .result-card{box-shadow:none}.room-lot-row>.compact-action{width:100%;border:0;background:transparent;color:#eac992;text-align:right;display:flex;align-items:center;justify-content:flex-end;gap:6px;min-height:38px;padding:3px 12px;font-size:11px}
+.collection-records-header{display:flex;align-items:center;justify-content:space-between;margin:12px 4px 10px;font-size:12px}.collection-records-header span{color:var(--muted,#c3cebd);font-size:11px}
+.room-locations{border-top:1px solid #b99a7056;margin:14px 0;padding-top:10px}
+.shelf-form,.room-place-editor{display:grid;gap:9px;padding:15px;margin:12px 0;border:1px solid #b69b715f;border-radius:10px;background:var(--ivory,#faf2e6);color:var(--ink,#1b241b)}
+.shelf-form .field,.room-place-editor .field{width:100%;min-height:42px}.shelf-form button,.room-place-editor button{min-height:43px}
+.room-place-editor p{font-size:12px;margin:0 0 4px}.room-place-editor h3{margin:0}
+.room-placement{border-top:1px solid #b99a7056;padding-top:10px;margin:8px 0 15px}.room-placement h3{font:18px var(--serif,Georgia,serif);margin:10px 0 3px}.room-placement p{font-size:11px;color:var(--muted,#c9c9b6);line-height:1.5;margin:5px 0 13px}
+.room-place-list{display:grid;gap:6px}.room-place-list button{display:flex;gap:9px;justify-content:space-between;align-items:center;text-align:left;border:1px solid #8f7c5c88;border-radius:9px;padding:11px;background:#253a2b;color:#f0e9dc;min-height:44px}.room-place-list button strong{font-size:12px}.room-place-list button span{font-size:10px;color:#ddc99e;text-align:right;flex:none}
+.room-live-title h2{font:22px var(--serif,Georgia,serif);margin:0 0 4px}.room-live-title small{font-size:11px;color:var(--muted,#d2c9b9)}
+.room-live .grand-live-stage{margin:12px 0}.room-live .grand-live-stage canvas{height:clamp(330px,90vw,480px)}
+.room-3d-shelf-overlays{position:absolute;inset:26% 8px auto auto;z-index:4;display:grid;gap:9px;pointer-events:none;width:min(36%,136px)}
+.room-3d-shelf-overlays button{pointer-events:auto;min-height:47px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;gap:3px;background:#121b13dc;border:1px solid #bd9a647e;color:#faeacf;border-radius:7px;padding:6px 9px;font-size:10px;box-shadow:0 5px 14px #0004}
+.room-3d-shelf-overlays button strong{font-size:11px}.room-3d-shelf-overlays button span{font-size:10px;opacity:.85}
+.room-3d-shelf-overlays button[aria-pressed=true]{background:#d2b180;color:#231d16;box-shadow:0 0 0 1px #edca8e}
+.grand-live-unavailable .room-3d-shelf-overlays{display:none}
+.room-unplaced,.room-unplaced:focus-visible,button.room-unplaced{width:100%;text-align:center;display:block;min-height:42px;background:#8e72433b;color:#ead9b7;border:1px solid #b798628b;border-radius:9px;margin:10px 0;font-size:11px}
+.collection-vault-switch,.sample-notice{border:1px solid #c7a4718c;border-radius:11px;margin:9px 0 14px;padding:12px;background:#202d23}
+.collection-vault-switch h2{font:20px var(--serif,Georgia,serif);margin:5px 0}
+.collection-vault-switch p,.sample-notice span{display:block;font-size:12px;line-height:1.5;color:#d3d8ca;margin:8px 0}
+.sample-notice{background:#39301be3;border-color:#b99960}.sample-notice strong{letter-spacing:.05em;color:#f2d3a2}.sample-notice button{background:#b99960;border:0;border-radius:8px;color:#231b12;font-size:12px;font-weight:700;min-height:40px;padding:6px 14px}
+.collection-setup{padding:30px 5px 14px}.collection-setup h1{font:36px/1.13 var(--serif,Georgia,serif);margin:12px 0}.collection-setup>p{font-size:13px;color:#d6dacb;line-height:1.6}
+.setup-choices{display:grid;gap:12px;margin:22px 0}.setup-choices article{padding:20px;border-radius:11px;background:#1c3224;border:1px solid #9e825c8a}
+.setup-symbol{display:inline-flex;color:#deb879;padding:8px;border:1px solid #a9947466;border-radius:9px}.setup-choices h2{font:23px var(--serif,Georgia,serif);margin:13px 0 8px}.setup-choices p{min-height:49px;font-size:12px;line-height:1.5;color:#cdd5c7}.setup-choices button{margin-top:10px}
+html[data-cigario-theme='marble-white'] .collection-switch,html[data-cigario-theme='marble-white'] .collection-cabinet,html[data-cigario-theme='marble-white'] .room-standard-stats,html[data-cigario-theme='marble-white'] .room-place-list button,html[data-cigario-theme='marble-white'] .collection-vault-switch,html[data-cigario-theme='marble-white'] .room-lot-row,html[data-cigario-theme='marble-white'] .setup-choices article{background:#f6eddf;color:#2e2822;border-color:#b99c6e}
+html[data-cigario-theme='marble-white'] .collection-switch button{color:#302a24}html[data-cigario-theme='marble-white'] .collection-switch button[aria-pressed=true]{color:#1f1a13}
+html[data-cigario-theme='marble-white'] .collection-card-detail>span,html[data-cigario-theme='marble-white'] .collection-card-detail small,html[data-cigario-theme='marble-white'] .collection-vault-switch p,html[data-cigario-theme='marble-white'] .setup-choices p{color:#524a3f}
+html[data-cigario-theme='marble-white'] .shelf-pills button{background:#eee5d7;color:#373128;border-color:#b8a280}html[data-cigario-theme='marble-white'] .shelf-pills button[aria-pressed=true]{background:#cfb181}
+html[data-cigario-theme='marble-white'] .room-header{background:linear-gradient(110deg,#f8efe4d9,#eee0c8d9),url('../assets/texture-humidor-walnut.webp') center / cover;color:#322a20}
+html[data-cigario-theme='marble-white'] .room-header h1,html[data-cigario-theme='marble-white'] .room-header p{color:#342b24}
+html[data-cigario-theme='marble-white'] .room-lot-row>.compact-action{color:#66502d}
+@media(min-width:640px){.collection-humidor-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.setup-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-card-detail strong{font-size:21px}}
+@media(max-width:360px){.collection-humidor-grid{grid-template-columns:1fr 1fr;gap:7px}.collection-card-detail{padding:9px}.collection-card-detail strong{font-size:16px}.collection-title>.compact-action{font-size:10px;max-width:100px}.room-3d-shelf-overlays{width:38%}}
+@media(prefers-reduced-motion:reduce){.collection-cabinet,.room-3d-shelf-overlays button{transition:none!important}}
+/* UIX final compact pass: keep the cabinet above the fold on smaller phones. */
+.sample-notice{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;min-height:52px}
+.sample-notice strong{font-size:11px;white-space:nowrap}
+.sample-notice span{font-size:10px;margin:0;line-height:1.2;display:none}
+.sample-notice button{font-size:10px;min-height:35px;padding:5px 9px;white-space:nowrap}
+.room-header{padding:9px 12px 11px;margin:4px 0 10px}
+.room-header h1{font-size:24px;margin:3px 0 3px}
+.room-actions{margin-top:6px;justify-content:flex-end}
+.room-actions button{min-height:34px;flex:0 1 auto;min-width:135px;padding:4px 10px}
+.collection-switch{margin:9px 0 10px}
+.room-live-title h2{font-size:19px;margin-bottom:1px}
+.room-3d-shelf-overlays{top:24%}
+.legacy-record-notice{margin:10px 0;padding:11px 13px;border-left:3px solid #b79566;background:#7667462a;color:inherit;font-size:11px;line-height:1.5}
+.room-placement-label{display:block;font-size:10px;color:#dec69f;margin:4px 12px}
+@media(min-width:500px){.sample-notice span{display:inline;flex:1}.sample-notice strong{flex:none}}
