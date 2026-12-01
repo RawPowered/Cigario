@@ -1,0 +1,25 @@
+CIGARIO ATELIER 0.8.8 — GRAND VAULT WORLD REPAIR
+
+This release fixes two practical defects reported in v0.8.7:
+- The former 3D showroom drew a shallow cabinet on a blank near-black background.
+- The fullscreen overlay could inherit the application's desktop 450px width constraint.
+
+NEW
+- Walk-in architectural vault with visible floor, walls, ceiling, cabinets and warm lighting.
+- Four original local material textures: walnut, limestone, warm plaster, upholstered leather.
+- 30 actual box positions with aligned world-space + and box hotspots per selected tier.
+- Touch camera navigation and guided movement controls, mouse, keyboard WASD, pinch/wheel.
+- Default middle-gallery entry, collapsed box drawer, responsive fullscreen CSS fix.
+- WebGL material batching for fewer draw calls, native fullscreen bridge preserved.
+
+UNCHANGED / SAFE
+- Same offline 30-box x 20-slot schema, stock ledger, history and archive support.
+- Three presentation quality tiers; immediate Return to Library and Android Back.
+- No Internet permission, external assets, network tracking or fake inventory.
+
+STATUS
+- Automated JS/Node regressions and Android debug compilation must pass for the ZIP to be called validated.
+- The room is an improved WebGL1 foundation, not production-qualified AAA graphics.
+- Actual GPU visuals, true fullscreen, input sensitivity and thermals require testing on Android devices.
+
+Before replacing your installation, export and verify a portable .cigario backup.

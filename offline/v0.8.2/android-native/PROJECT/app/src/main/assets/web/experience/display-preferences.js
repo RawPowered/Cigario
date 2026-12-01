@@ -9,7 +9,7 @@
   motion:['auto','reduce'].includes(p.motion)?p.motion:'auto',
   contrast: p.contrast===true,
   materials: cl(p.materials??55,0,100),
-  threeD: p.threeD!==false
+  threeD: p.threeD===true
  };}
  function read(){try{return sanitize(JSON.parse(localStorage.getItem(KEY)||'null'));}catch(_){return {...defaults};}}
  let state=read();

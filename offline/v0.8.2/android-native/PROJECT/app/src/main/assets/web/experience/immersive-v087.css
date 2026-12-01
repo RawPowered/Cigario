@@ -1,0 +1,149 @@
+/* Cigario Atelier 0.8.7 -- true viewport-filling, touch-first showroom.
+ * The canvas is the room; HUD and inventory actions remain accessible DOM controls.
+ * No requestFullscreen requirement (Android WebView fullscreen is not universal).
+ */
+html:has(body.cigario-is-immersive),body.cigario-is-immersive{overflow:hidden!important;overscroll-behavior:none;}
+body.cigario-is-immersive #app,
+body.cigario-is-immersive .app-layout{overflow:visible!important;contain:none!important;transform:none!important;filter:none!important;}
+body.cigario-is-immersive .app-head,body.cigario-is-immersive .bottom-nav,
+body.cigario-is-immersive .sample-tag,body.cigario-is-immersive .desktop-message,
+body.cigario-is-immersive .room-header,body.cigario-is-immersive .room-actions,
+body.cigario-is-immersive .grand-entry,body.cigario-is-immersive .collection-view-switch,
+body.cigario-is-immersive .room-location-controls,
+body.cigario-is-immersive .collection-records{display:none!important;}
+body.cigario-is-immersive main.page{transform:none!important;transition:none!important;animation:none!important;overflow:visible!important;contain:none!important;max-width:none!important;min-height:0!important;padding:0!important;}
+.interior-page.interior-immersive{
+ position:fixed!important;inset:0!important;inset-block:0!important;
+ z-index:2147483000;display:block!important;width:100vw!important;width:100dvw!important;
+ height:100vh!important;height:100dvh!important;max-width:none!important;
+ min-width:0;margin:0!important;padding:0!important;border:0!important;
+ overflow:hidden;isolation:isolate;background:#080e0d;color:#f6e7cf;
+ font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+.interior-immersive .interior-stage{
+ position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;
+ border:none;border-radius:0;background:radial-gradient(ellipse at 52% 31%,#4d3928 0%,#141b18 55%,#040707 100%);
+ box-shadow:none;touch-action:none;
+}
+.interior-immersive .interior-stage canvas{width:100%;height:100%;cursor:grab;touch-action:none;outline-offset:-3px}
+.interior-immersive .interior-stage canvas:active{cursor:grabbing}
+.interior-immersive .interior-stage-note{z-index:2;bottom:calc(104px + env(safe-area-inset-bottom,0px));left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;max-width:93vw;padding:4px 12px;background:#10191370;border:0;border-radius:4px;font-size:10px;color:#ded0b7;letter-spacing:.02em}
+.interior-immersive .interior-fallback{inset:0;border-radius:0;background:radial-gradient(ellipse at 50% 35%,#4a3321,#07100e 74%);font-size:14px;padding:20vw;line-height:1.7}
+.immersive-hud{position:absolute;inset:0;pointer-events:none;z-index:6;display:flex;flex-direction:column;justify-content:space-between;}
+.immersive-hud button,.immersive-hud select{pointer-events:auto}
+.immersive-top{padding:calc(12px + env(safe-area-inset-top,0px)) 16px 30px;display:flex;align-items:center;gap:10px;background:linear-gradient(to bottom,#08100de8 0%,#08100dbb 62%,transparent)}
+.immersive-exit{flex:none;display:flex;align-items:center;justify-content:center;min-height:45px;min-width:100px;padding:10px 14px!important;border:1px solid #cbaa78b0!important;border-radius:6px!important;background:#131b18cf!important;color:#f6d7a1!important;font-weight:740;font-size:12px;box-shadow:0 4px 16px #0005}
+.immersive-exit:hover,.immersive-exit:focus-visible{background:#363322!important;color:#fff0ce!important}
+.immersive-identity{display:grid;gap:2px;min-width:0;flex:1;text-align:center}
+.immersive-identity span{font-size:9px;letter-spacing:.22em;color:#c8a16a}
+.immersive-identity strong{font:600 clamp(16px,3vw,24px) Georgia,serif;color:#fbefd6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.immersive-mode-tag{font-size:9px;line-height:1.35;letter-spacing:.12em;border:1px solid #b18f5577;color:#d1b181;background:#19221c9c;padding:8px 10px;max-width:108px;text-align:center}
+.immersive-context{position:absolute;top:calc(80px + env(safe-area-inset-top,0px));left:50%;width:min(calc(100vw - 22px),760px);transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;pointer-events:none}
+.immersive-context button{pointer-events:auto;border:1px solid #b59c7477;border-radius:6px;background:#131d19cc;color:#eee0c5;min-height:40px;padding:8px 12px;font-size:11px;backdrop-filter:blur(8px)}
+.immersive-context .interior-back{flex:none;text-align:center;min-height:40px;max-width:180px}
+.immersive-context .interior-zone-controls{flex:1;min-width:min(220px,100%);max-width:450px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;border:1px solid #ae936579;border-radius:6px;background:#111b17c9;pointer-events:auto;backdrop-filter:blur(10px)}
+.immersive-context .interior-zone-controls button{min-height:38px;color:#d9c9ab;font-size:11px;padding:5px 3px;border:none}
+.immersive-context .interior-zone-controls button[aria-pressed=true]{color:#141613;background:linear-gradient(155deg,#f1d6a2,#bf9b63);box-shadow:0 0 14px #a58b583a}
+.immersive-context .immersive-reset{background:#131d19c9;color:#e4cda4;flex:none}
+.immersive-bottom{margin-top:auto;padding:25px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:end;justify-content:space-between;background:linear-gradient(0deg,#060c0aed 0%,#0a100d90 68%,transparent 100%)}
+.immersive-bottom-main{display:grid;gap:5px;min-width:0}
+.immersive-bottom-main strong{font:600 clamp(16px,2.9vw,23px) Georgia,serif;color:#f8e8cb}
+.immersive-bottom-main small{font-size:11px;color:#cebc9a;line-height:1.35}
+.immersive-controls{display:flex;gap:7px;flex:none}
+.immersive-controls button{min-height:42px;background:#1b241ec9;border:1px solid #8c714a99;color:#e7c893;padding:8px 12px;border-radius:5px;font-size:11px;white-space:nowrap}
+.immersive-browser{position:absolute;z-index:7;bottom:calc(88px + env(safe-area-inset-bottom,0px));left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));width:min(calc(100% - 20px),1100px);margin-inline:auto;background:#121a15e8;border:1px solid #c8a46b9c;box-shadow:0 15px 38px #0008;backdrop-filter:blur(16px);border-radius:7px;color:#f3e0bd;max-height:min(38dvh,310px);overflow:hidden}
+.immersive-browser>summary{font:600 12px system-ui;letter-spacing:.05em;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;padding:12px 15px;min-height:43px;list-style:none;user-select:none}
+.immersive-browser summary::-webkit-details-marker{display:none}
+.immersive-browser[open] summary{border-bottom:1px solid #a68a5870}
+.immersive-browser .immersive-browser-content{max-height:min(30dvh,240px);overflow:auto;overscroll-behavior:contain;padding:10px 12px 12px;scrollbar-color:#ad8b5b #19231f}
+.immersive-browser .interior-box-grid{display:flex;overflow-x:auto;gap:9px;scroll-snap-type:x proximity;padding:4px 3px 10px;grid-template-columns:none}
+.immersive-browser .interior-box-card{flex:0 0 150px;min-height:105px;scroll-snap-align:center;border-radius:5px;background-color:#2a251d;color:#f3e3c7}
+.immersive-browser .interior-box-overview{background:#1a221cc9;border-color:#947a4f}
+.immersive-browser .interior-box-overview strong{color:#f5dfbc}
+.immersive-browser .interior-box-overview small{color:#c9b591}
+.immersive-browser .interior-box-commands button{border-radius:4px}
+.immersive-browser .interior-footnote{padding:6px 4px 2px;font-size:10px;color:#c5b79f}
+.immersive-action-sheet{position:absolute;z-index:10;bottom:calc(86px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(calc(100vw - 20px),650px);max-height:min(64dvh,550px);overflow-y:auto;overscroll-behavior:contain;padding:10px;background:#121c18f5;border:1px solid #cbab74;box-shadow:0 12px 50px #000c;backdrop-filter:blur(16px);border-radius:8px}
+.immersive-sheet-heading{display:flex;align-items:center;justify-content:space-between;padding:3px 8px 9px;color:#d8b77d;font-size:10px;letter-spacing:.15em}
+.immersive-sheet-heading button{border:1px solid #958062;background:#2c3026;color:#eddec6;font-size:15px;width:38px;height:38px}
+.immersive-action-sheet .interior-form{border-radius:5px;background:#16211d;color:#eedfc8;box-shadow:none}
+.immersive-action-sheet .interior-form .field{background:#e9e0d0;color:#1c1e1b}
+.interior-immersive>.interior-cigar-detail{position:absolute;bottom:calc(95px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:8;width:min(calc(100% - 20px),560px);background:#151f1be9;border-radius:6px;backdrop-filter:blur(12px)}
+.interior-immersive .interior-slot-overlay{position:absolute;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(92vw,76vh,740px);height:auto;aspect-ratio:4.48/3.45;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:clamp(3px,.8vw,8px);padding:clamp(5px,.8vw,10px);border:1px solid #b99764b3;z-index:4;background:linear-gradient(135deg,#090e0e75,#1d1f1990);box-shadow:0 25px 50px #0006,inset 0 3px 20px #0005}
+.interior-immersive .interior-slot{position:relative;border-radius:13px;min-width:0;min-height:0;border:2px solid #927352a2;background:#1d261e;box-shadow:inset 1px 3px 7px #0008,0 1px 3px #0007;transition:transform .16s,box-shadow .16s;isolation:isolate;}
+.interior-immersive .interior-slot::before{content:'';position:absolute;inset:3px;z-index:-1;border:1px dashed #ead8b87a;border-radius:10px;pointer-events:none;box-shadow:inset 0 1px 4px #0007}
+.interior-immersive .interior-slot.empty{background-image:linear-gradient(145deg,#0009,transparent 58%,#fff2),var(--tray-pattern);background-blend-mode:multiply,normal;background-size:cover,cover;border-color:#b69b71aa;}
+.interior-immersive .interior-slot.empty>span{font:300 clamp(22px,5vw,42px) Georgia,serif;color:#f0dcb3;text-shadow:0 1px 0 #534126,0 3px 8px #000a;filter:drop-shadow(0 1px 1px #0006)}
+.interior-immersive .interior-slot.empty:hover,.interior-immersive .interior-slot.empty:focus-visible{transform:translateY(-2px);border-color:#f2d7a4;box-shadow:inset 0 2px 10px #000a,0 0 22px #d8ae674d}
+.interior-immersive .interior-slot.filled{background-image:linear-gradient(140deg,#0007,#7b5b3420),var(--tray-pattern);background-size:cover,cover;box-shadow:inset 0 3px 10px #0009}
+.interior-immersive .interior-slot.filled .interior-cigar-shape{max-width:none;width:82%;height:clamp(12px,2vw,23px);box-shadow:0 4px 5px #000b,0 1px 2px #e5d2ab66}
+.interior-immersive .interior-slot small{font-size:clamp(8px,1vw,11px);color:#fff1d8;max-width:90%;text-shadow:0 2px 4px #000}
+.interior-immersive [data-tray-material="velvet"]{--tray-pattern:url('../assets/material-velvet-v087.webp')}
+.interior-immersive [data-tray-material="suede"]{--tray-pattern:url('../assets/material-suede-v087.webp')}
+.interior-immersive [data-tray-material="leather"]{--tray-pattern:url('../assets/material-leather-v087.webp')}
+.interior-immersive [data-tray-material="cedar"]{--tray-pattern:url('../assets/material-cedar-v087.webp')}
+.interior-immersive [data-tray-material="felt"]{--tray-pattern:url('../assets/material-felt-v087.webp')}
+.interior-immersive [data-tray-material="plush"]{--tray-pattern:url('../assets/material-plush-v087.webp')}
+.interior-immersive [data-tray-material="marble"]{--tray-pattern:url('../assets/material-marble-v087.webp')}
+.interior-immersive [data-tray-material="graphite"]{--tray-pattern:url('../assets/material-graphite-v087.webp')}
+.interior-immersive [data-tray-material="satin"]{--tray-pattern:url('../assets/material-satin-v087.webp')}
+.interior-immersive .interior-slot-overlay[data-tray-material="marble"] .interior-slot{border-color:#d5c9b8}
+.interior-immersive .interior-slot-overlay[data-tray-material="plush"] .interior-slot{border-color:#baa282}
+.interior-immersive .interior-slot-overlay[data-tray-material="graphite"] .interior-slot{border-color:#697173}
+.immersive-screenreader{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.interior-immersive button:focus-visible,.interior-immersive summary:focus-visible,.interior-immersive select:focus-visible{outline:2px solid #f4cd8c;outline-offset:2px}
+@media(max-width:450px){
+ .immersive-top{padding-inline:9px;gap:5px}.immersive-exit{min-width:94px;padding:9px!important}
+ .immersive-identity span{font-size:7px;letter-spacing:.11em}.immersive-mode-tag{display:none}
+ .immersive-context{top:calc(68px + env(safe-area-inset-top,0px));width:calc(100% - 14px)}
+ .immersive-context .interior-zone-controls button{font-size:10px}
+ .immersive-context .immersive-reset{padding:7px;min-height:38px}
+ .interior-immersive .interior-slot-overlay{width:96vw;gap:3px;padding:5px;border-width:1px}
+ .interior-immersive .interior-slot{border-width:1px;border-radius:7px}.interior-immersive .interior-slot::before{border-radius:5px;inset:2px}
+ .interior-immersive .interior-slot small{font-size:8px}
+ .immersive-bottom{padding-inline:9px}.immersive-bottom-main small{font-size:10px}
+ .immersive-browser{bottom:calc(87px + env(safe-area-inset-bottom,0px));max-height:28dvh}
+ .immersive-browser .immersive-browser-content{max-height:22dvh}
+ .interior-immersive .interior-stage-note{bottom:calc(97px + env(safe-area-inset-bottom,0px));font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){.interior-immersive *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@keyframes cigario-showcase-appear{from{opacity:.28;filter:brightness(.65)}to{opacity:1;filter:brightness(1)}}
+.interior-immersive .interior-stage canvas{animation:cigario-showcase-appear .32s ease-out both}
+/* V0.8.8: immersive world hardening. A fixed scene must not inherit desktop's 450px app shell. */
+html:has(body.cigario-is-immersive),body.cigario-is-immersive {width:100%;height:100%;margin:0;}
+body.cigario-is-immersive #app {width:100vw!important;max-width:none!important;margin:0!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:100dvh!important;}
+body.cigario-is-immersive .app-layout {width:100%!important;max-width:none!important;isolation:auto!important;}
+body.cigario-is-immersive main.page {width:100%!important;max-width:none!important;}
+body.cigario-is-immersive .interior-page.interior-immersive {width:100vw!important;width:100dvw!important;height:100vh!important;height:100dvh!important;}
+.interior-world-hotspots {position:absolute;inset:0;z-index:4;pointer-events:none;}
+.interior-world-hotspot {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:clamp(34px,4.2vw,49px);min-height:clamp(29px,4.1vw,47px);border:1px solid #e9bd7ad1;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:3px;background:linear-gradient(155deg,#514022cf,#151d18df);box-shadow:0 0 0 3px #0b0e0b5c,0 0 13px #e9b7677c,inset 0 1px 2px #fff5;color:#fff0ca;pointer-events:auto;cursor:pointer;opacity:0;transition:opacity .19s,border-color .19s,filter .19s;touch-action:manipulation;}
+.interior-world-hotspot[data-projected="true"]{opacity:1;}
+.interior-world-hotspot[hidden]{display:none!important;}
+.interior-world-hotspot span{font:22px/1 Georgia,serif;color:#ffe6b1;text-shadow:0 1px 4px #000;}
+.interior-world-hotspot small{font:9px/1.2 system-ui,sans-serif;letter-spacing:.09em;color:#f4dfb1;}
+.interior-world-hotspot.occupied{border-color:#c9b28a94;background:linear-gradient(160deg,#392f24bf,#0e1915de);}
+.interior-world-hotspot.occupied span{font-size:17px;color:#e4ca9c;}
+.interior-world-hotspot:hover,.interior-world-hotspot:focus-visible{filter:brightness(1.18);border-color:#fff1c5;box-shadow:0 0 0 3px #0e1712b0,0 0 30px #f9c77c87;outline:2px solid #ffdf9d;outline-offset:3px;}
+.interior-immersive .immersive-browser:not([open]){width:max-content;max-width:calc(100vw - 20px);min-width:0;right:auto;left:clamp(10px,2.4vw,28px);bottom:calc(93px + env(safe-area-inset-bottom,0px));box-shadow:0 5px 18px #0007;}
+.interior-immersive .immersive-browser:not([open]) summary{min-height:45px;padding:10px 16px;background:linear-gradient(125deg,#273123ed,#121b16eb);font-size:12px;}
+.interior-immersive .immersive-browser[open]{width:min(94vw,690px);left:50%;right:auto;transform:translateX(-50%);bottom:calc(94px + env(safe-area-inset-bottom,0px));}
+.interior-immersive .immersive-browser summary{color:#f2e2c6;}
+.interior-immersive .immersive-top{background:linear-gradient(to bottom,#100f0be7,#10120e7a 65%,transparent);}
+.interior-immersive .immersive-bottom{background:linear-gradient(to top,#0a0e0be8,#10140f50 72%,transparent);}
+.interior-immersive .interior-stage-note{bottom:calc(140px + env(safe-area-inset-bottom,0px));background:#161e18a6;}
+.interior-immersive .interior-fallback{background:linear-gradient(100deg,#171811af,#221b0c55),radial-gradient(ellipse at 50% 45%,#af8b60 0%,#5e402b 29%,#231d16 57%,#121914 100%);}
+@media(max-width:600px){
+ .interior-world-hotspot{width:34px;min-height:36px;}
+ .interior-world-hotspot span{font-size:19px;}
+ .interior-world-hotspot small{font-size:8px;}
+ .interior-immersive .interior-stage-note{display:none;}
+ .interior-immersive .immersive-browser:not([open]){bottom:calc(88px + env(safe-area-inset-bottom,0px));}
+}
+@media(prefers-reduced-motion:reduce){.interior-world-hotspot{transition:none!important;}}
+/* Guided game-style movement; compact, thumb-reachable and hidden in cigar close-up. */
+.vault-move-pad{position:absolute;right:clamp(9px,2.8vw,24px);bottom:calc(156px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 9px 9px;background:#121b15bb;border:1px solid #d8b78065;border-radius:11px;box-shadow:0 7px 24px #0008;backdrop-filter:blur(10px);pointer-events:auto;}
+.vault-move-pad>span{font:700 9px system-ui,sans-serif;letter-spacing:.19em;color:#eac994;}
+.vault-move-pad>div{display:flex;gap:4px;}
+.vault-move-pad button{width:38px;height:38px;border:1px solid #c69f6d84;border-radius:8px;background:linear-gradient(145deg,#3b3a2b,#19241d);color:#f8e0b0;font:22px/1 Georgia,serif;box-shadow:inset 0 1px 1px #fff3,0 2px 5px #0007;touch-action:manipulation;}
+.vault-move-pad button:hover,.vault-move-pad button:focus-visible{background:#736042;outline:2px solid #f2d8a6;outline-offset:1px;}
+@media(max-width:450px){.vault-move-pad{bottom:calc(137px + env(safe-area-inset-bottom,0px));right:8px;padding:6px;gap:2px;}.vault-move-pad button{width:35px;height:35px;font-size:20px;}.vault-move-pad>span{font-size:8px;}}

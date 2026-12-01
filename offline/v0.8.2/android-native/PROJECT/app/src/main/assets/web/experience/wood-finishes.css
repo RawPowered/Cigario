@@ -1,0 +1,65 @@
+/* Grand Humidor wood material samples. Decorative offline previews, not PBR geometry. */
+.grand-wood-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 16px}
+.grand-wood-choice{min-width:0;min-height:100px;display:flex;align-items:flex-start;flex-direction:column;text-align:left;gap:5px;padding:8px;border:1px solid #b5946c88;border-radius:10px;background:var(--card,#26362e);color:inherit}
+.grand-wood-choice strong{font-size:12px;line-height:1.25}
+.grand-wood-choice small{font-size:10px;line-height:1.35;opacity:.8}
+.grand-wood-choice[aria-pressed=true]{outline:2px solid var(--goldbright,#d6a46e);outline-offset:1px}
+.grand-wood-chip{display:block;width:100%;height:45px;border-radius:7px}
+.grand-wood-sample{height:170px;border:8px ridge #8b704b;border-radius:10px;display:flex;align-items:center;justify-content:center;margin:12px 0 2px;position:relative;overflow:hidden;box-shadow:inset 0 5px 25px #0007,0 6px 15px #0003}
+.grand-wood-chip,.grand-wood-sample{--wood-stain:#98704c;--wood-grain:.75;--wood-sheen:.42;background-color:var(--wood-stain);background-image:linear-gradient(105deg,rgba(255,255,255,.18),transparent 42%,rgba(0,0,0,.28) 79%),linear-gradient(90deg,transparent,rgba(0,0,0,.4) 22%,transparent 27%,rgba(255,255,255,.12) 40%,transparent 44%,rgba(0,0,0,.3) 63%,transparent 70%),url('../assets/texture-humidor-walnut.webp');background-repeat:no-repeat,repeat,repeat;background-size:100% 100%,170px 100%,320px auto;background-blend-mode:screen,multiply,soft-light}
+.grand-wood-chip[data-wood=oak],.grand-wood-sample[data-wood=oak]{background-size:100% 100%,140px 100%,300px auto}
+.grand-wood-chip[data-wood=walnut],.grand-wood-sample[data-wood=walnut]{background-size:100% 100%,110px 100%,260px auto;background-position:center,15px center,center}
+.grand-wood-chip[data-wood=cedar],.grand-wood-sample[data-wood=cedar]{background-size:100% 100%,80px 100%,210px auto;filter:saturate(.85)}
+.grand-wood-chip[data-wood=mahogany],.grand-wood-sample[data-wood=mahogany]{background-size:100% 100%,150px 100%,350px auto;filter:saturate(1.12)}
+.grand-wood-chip[data-wood=cherry],.grand-wood-sample[data-wood=cherry]{background-size:100% 100%,65px 100%,240px auto;background-position:center,12px center,center}
+.grand-wood-chip[data-wood=ebony],.grand-wood-sample[data-wood=ebony]{background-size:100% 100%,90px 100%,220px auto;filter:brightness(.82)}
+.grand-wood-chip[data-wood=teak],.grand-wood-sample[data-wood=teak]{background-size:100% 100%,135px 100%,290px auto}
+.grand-wood-chip[data-wood=maple],.grand-wood-sample[data-wood=maple]{background-size:100% 100%,55px 100%,190px auto;filter:saturate(.73)}
+.grand-wood-crest{font:20px Georgia,serif;color:#f6d8a7;text-shadow:0 2px 5px #000;letter-spacing:.13em;border:1px solid #dfb884a1;padding:13px 26px;text-align:center;background:#120f0c47}
+.grand-wood-crest small{display:block;font:8px system-ui,sans-serif;letter-spacing:.26em;margin-top:7px}
+.grand-stain-row{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 17px}
+.grand-stain-swatch{width:43px;height:43px;border-radius:50%;border:2px solid #e5d5bb99;background:var(--swatch);box-shadow:inset 0 1px 3px #0004}
+.grand-stain-swatch[aria-pressed=true]{outline:2px solid var(--goldbright,#d6a46e);outline-offset:3px}
+.grand-control input[type=color]{width:100%;height:45px;background:transparent;border:1px solid #b5946c88;border-radius:10px;padding:4px;margin:8px 0 14px}
+.grand-control input[type=range]{display:block;width:100%;accent-color:#b9854b;margin:9px 0 22px;min-height:30px}
+.grand-finish-reset{width:100%;min-height:44px}
+html[data-cigario-theme=marble-white] .grand-wood-choice{background:#f9f1e4;color:#282523;border-color:#ae9268}
+@media(min-width:650px){.grand-wood-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.grand-wood-choice,.grand-stain-swatch{transition:none!important}}
+
+.grand-wood-sample::before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(91deg,#2c170a88 0 1px,transparent 2px 19px,#e5ac7555 20px 21px,transparent 24px 45px);opacity:var(--wood-grain);mix-blend-mode:soft-light}
+.grand-wood-sample::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,#fff9 0%,transparent 29%,#fff4 49%,transparent 61%);opacity:var(--wood-sheen);mix-blend-mode:screen}
+.grand-wood-crest{z-index:1;position:relative}
+
+/* Distinct authored SVG species, cached with the offline bundle. Color picker stains the material,
+ * while an independently controllable layered grain retains dimensional contrast. */
+.grand-wood-chip,.grand-wood-sample{
+ --species-grain:url('../assets/wood-grain-oak.svg');
+ position:relative;isolation:isolate;overflow:hidden;
+ background-color:var(--wood-stain);
+ background-image:linear-gradient(105deg,rgba(255,255,255,.27),transparent 31%,rgba(0,0,0,.13) 75%),
+                  linear-gradient(var(--wood-stain),var(--wood-stain)),
+                  var(--species-grain);
+ background-repeat:no-repeat,no-repeat,repeat;
+ background-size:100% 100%,100% 100%,384px 384px;
+ background-blend-mode:soft-light,multiply,normal;
+ filter:none!important;
+}
+.grand-wood-chip::before,.grand-wood-sample::before{
+ content:'';position:absolute;inset:0;pointer-events:none;
+ background-image:var(--species-grain);background-size:384px 384px;
+ opacity:var(--wood-grain,.75);mix-blend-mode:soft-light;
+}
+.grand-wood-chip::before{opacity:.72}
+.grand-wood-sample::after{content:'';position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(112deg,#fff9,transparent 26%,#fff2 48%,transparent 64%);
+ opacity:var(--wood-sheen,.42);mix-blend-mode:screen}
+.grand-wood-chip[data-wood='oak'],.grand-wood-sample[data-wood='oak']{--species-grain:url('../assets/wood-grain-oak.svg')}
+.grand-wood-chip[data-wood='walnut'],.grand-wood-sample[data-wood='walnut']{--species-grain:url('../assets/wood-grain-walnut.svg')}
+.grand-wood-chip[data-wood='cedar'],.grand-wood-sample[data-wood='cedar']{--species-grain:url('../assets/wood-grain-cedar.svg')}
+.grand-wood-chip[data-wood='mahogany'],.grand-wood-sample[data-wood='mahogany']{--species-grain:url('../assets/wood-grain-mahogany.svg')}
+.grand-wood-chip[data-wood='cherry'],.grand-wood-sample[data-wood='cherry']{--species-grain:url('../assets/wood-grain-cherry.svg')}
+.grand-wood-chip[data-wood='ebony'],.grand-wood-sample[data-wood='ebony']{--species-grain:url('../assets/wood-grain-ebony.svg')}
+.grand-wood-chip[data-wood='teak'],.grand-wood-sample[data-wood='teak']{--species-grain:url('../assets/wood-grain-teak.svg')}
+.grand-wood-chip[data-wood='maple'],.grand-wood-sample[data-wood='maple']{--species-grain:url('../assets/wood-grain-maple.svg')}
+.grand-wood-crest{isolation:isolate;z-index:1}
