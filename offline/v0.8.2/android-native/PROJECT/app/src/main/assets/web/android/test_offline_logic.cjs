@@ -1,18 +1,25 @@
 'use strict';
 const fs=require('node:fs');const vm=require('node:vm');const assert=require('node:assert/strict');const path=require('node:path');
 const code=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
+const spacesCode=fs.readFileSync(path.join(__dirname,'..','experience/collection-spaces.js'),'utf8');
+const boxCode=fs.readFileSync(path.join(__dirname,'..','experience/cigar-boxes.js'),'utf8');
+const uiCode=fs.readFileSync(path.join(__dirname,'..','experience/interior-ui.js'),'utf8');
+const fixture={window:{}};vm.runInNewContext(spacesCode,fixture);const sample=fixture.window.CigarioCollectionSpaces.demo();
 function create(initial={}){
  const storage={...initial},events={},root={innerHTML:'',addEventListener:(name,fn)=>events[name]=fn};
  const document={getElementById:(id)=>id==='app'?root:null,querySelectorAll:()=>[],querySelector:()=>null};
  const sandbox={document,window:{scrollTo(){},confirm(){return true}},console,Intl,Date,Math,Number,Array,String,Object,Set,JSON,encodeURIComponent,decodeURIComponent,localStorage:{getItem:k=>storage[k]??null,setItem:(k,v)=>storage[k]=String(v)},setTimeout:()=>0,FormData:class{constructor(form){this.fields=form.fields}get(k){return this.fields[k]??null}}};
  const context=vm.createContext(sandbox);
+ vm.runInContext(spacesCode,context,{filename:'collection-spaces.js'});
+ vm.runInContext(boxCode,context,{filename:'cigar-boxes.js'});vm.runInContext(uiCode,context,{filename:'interior-ui.js'});
  vm.runInContext(code,context,{filename:'app.js'});
  const evals=(expression)=>vm.runInContext(expression,context);
  const click=(data)=>events.click({target:{closest:()=>({dataset:data})}});
  const submit=(id,fields,dataset={})=>events.submit({target:{id,fields,dataset},preventDefault(){}});
  return {root,storage,evals,click,submit};
 }
-const s=create();
+// The historical stock regression runs against an explicitly seeded PERSONAL fixture.
+const s=create({'cigario-offline-v03':JSON.stringify(sample),'cigario.collection-mode.v085':'personal'});
 assert(s.root.innerHTML.includes('I am 21 or older'));
 s.click({age:'yes'});assert(s.root.innerHTML.includes('Collector.'));
 s.click({go:'search'});assert(s.root.innerHTML.includes('San Marco Maduro Toro'));

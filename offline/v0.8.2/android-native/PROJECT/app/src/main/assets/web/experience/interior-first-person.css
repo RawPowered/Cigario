@@ -1,0 +1,64 @@
+/* Cigario V0.8.6 · first-person cigar box library, adaptive and fully offline. */
+.interior-page{--interior-gold:#d4ab6c;--interior-edge:#806543;--interior-ink:#f0e3ca;--interior-surface:#181f1b;display:grid;gap:13px;min-width:0;padding-bottom:8px}
+.interior-masthead{display:flex;gap:12px;align-items:start;justify-content:space-between;padding:5px 2px}
+.interior-masthead h2{font:600 clamp(19px,4.7vw,26px) Georgia,serif;color:var(--text,#efe7d7);line-height:1.15;margin:3px 0 5px}
+.interior-masthead p{color:var(--muted,#a69c8b);font-size:12px;margin:0}
+.interior-eyebrow{color:var(--interior-gold);font-size:9px;font-weight:800;letter-spacing:.13em}
+.interior-mode-indicator{font-size:9px;letter-spacing:.06em;line-height:1.4;padding:8px;border:1px solid #a47c4977;border-radius:7px;color:var(--interior-gold);max-width:110px;text-align:right}
+.interior-back{min-height:45px;border:1px solid #99784c;background:#292c24;color:#ead4ac;border-radius:9px;padding:9px 13px;text-align:left;font-weight:650}
+.interior-stage{height:clamp(335px,96vw,480px);border-radius:14px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#5e4d37,#151915 55%,#060908 93%);border:1px solid #ab8c59;box-shadow:inset 0 4px 18px #000a,0 9px 24px #0006;isolation:isolate}
+.interior-stage canvas{height:100%;width:100%;display:block;touch-action:none;cursor:crosshair}
+.interior-stage-note{position:absolute;z-index:3;bottom:9px;left:10px;right:10px;text-align:center;font-size:10px;letter-spacing:.02em;color:#e8d8ba;pointer-events:none;background:#151510b7;padding:6px 4px;border:1px solid #b4986266;border-radius:8px}
+.interior-fallback{display:none;position:absolute;inset:12px;align-items:center;justify-content:center;padding:28px;text-align:center;color:#e7d3b1;background:linear-gradient(135deg,#35291d,#141d17);font-size:13px;line-height:1.5;border-radius:10px}
+.interior-unavailable canvas{display:none}
+.interior-unavailable .interior-fallback{display:flex}
+.interior-unavailable .interior-slot-overlay{background:#181c18d0}
+.interior-zone-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;border-radius:10px;padding:5px;background:var(--interior-surface);border:1px solid #8d6f4880}
+.interior-zone-controls button{border:1px solid transparent;background:transparent;color:#bdb5a4;padding:9px 5px;min-height:46px;border-radius:7px;font-size:11px}
+.interior-zone-controls button[aria-pressed="true"]{color:#191914;font-weight:800;background:linear-gradient(135deg,#e6c28b,#ad8251);box-shadow:0 2px 8px #0007}
+.interior-box-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.interior-box-card{display:flex;flex-direction:column;justify-content:center;align-items:start;gap:5px;min-height:107px;min-width:0;border-radius:10px;background:linear-gradient(145deg,#3b3429,#191f19);border:1px solid #98754caa;padding:10px;color:#f2e4c9;text-align:left;position:relative;overflow:hidden}
+.interior-box-card:not(.interior-box-new){background-image:linear-gradient(105deg,#fff1,transparent 35%,#0008 95%),repeating-linear-gradient(89deg,#0000 0 13px,#0003 15px 16px,#fff1 17px 18px),linear-gradient(135deg,var(--box-wood,#6d482f),#141b17)}
+.interior-box-card strong{max-width:100%;font-size:12px;line-height:1.35;text-shadow:0 1px 5px #0007}
+.interior-box-card small{font-size:10px;color:#e4cb9e}
+.interior-box-card .interior-box-icon{font-size:26px;line-height:1;color:#eac58a}
+.interior-box-new{border:1px dashed #b2a17caa;background:#1c251f8f}
+.interior-box-new .interior-box-icon{font-size:29px}
+.interior-box-card:focus-visible,.interior-slot:focus-visible,.interior-back:focus-visible,.interior-box-commands button:focus-visible{outline:2px solid #fbe0ac;outline-offset:2px}
+.interior-slot-overlay{position:absolute;inset:8% 7.3% 10%;z-index:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:5px}
+.interior-slot{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #bd98534f;background:#110f0e33;border-radius:9px;color:#fbe1aa;padding:3px 1px;overflow:hidden}
+.interior-slot.empty{border:1px dashed #d7b880aa;background:#08100b65;transition:background .15s}
+.interior-slot.empty>span{font-size:27px;line-height:1;color:#fce5ac;font-weight:400;text-shadow:0 2px 5px #000}
+.interior-slot.empty small{font-size:10px;letter-spacing:.04em;opacity:.85}
+.interior-slot.filled{background:#1b120c23;border-color:#a6885940}
+.interior-slot small{font-size:8px;line-height:1.2;text-overflow:ellipsis;max-width:100%;overflow:hidden;white-space:nowrap;color:#ffebbf;text-shadow:0 1px 3px #000}
+.interior-cigar-shape{display:block;width:82%;max-width:55px;height:15px;border-radius:7px;background:linear-gradient(0deg,#0005,transparent 32%,#fffc 49%,transparent 59%,#0007),linear-gradient(90deg,var(--wrap),var(--band) 36% 62%,var(--wrap) 70%);box-shadow:0 2px 7px #000b;flex-shrink:0}
+.interior-box-overview{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;border-radius:11px;background:#1d2922;border:1px solid #b89a6b77}
+.interior-box-overview>div:first-child{display:grid;gap:3px}
+.interior-box-overview strong{font-size:14px;color:#f4e3c6}
+.interior-box-overview small{font-size:11px;color:#cfb99a}
+.interior-box-commands{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.interior-box-commands button{border:1px solid #ad8858;background:#302b21;color:#f5dfb4;border-radius:8px;padding:8px 10px;min-height:43px;font-size:11px;flex:1 1 auto}
+.interior-box-commands button.primary{background:linear-gradient(145deg,#caa46e,#916b3d);color:#171714;font-weight:750}
+.interior-cigar-detail{background:#25271e;border:1px solid #a1875b;border-radius:13px;padding:16px;display:grid;gap:10px;color:#eadac2}
+.interior-cigar-detail h3{font:22px Georgia,serif;color:#ffe6b5;line-height:1.2;margin:0}
+.interior-cigar-detail p{margin:0;font-size:12px;color:#d1bea0}
+.interior-form{display:grid;gap:13px;padding:16px;background:var(--card,#242920);border:1px solid #a78c63;border-radius:13px;color:var(--text,#ece4d5)}
+.interior-form h3{margin:0;font:22px Georgia,serif}
+.interior-form p{font-size:12px;line-height:1.5;margin:0;color:var(--muted,#c4b8a4)}
+.interior-forms-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.interior-forms-grid label{font-size:12px;display:grid;gap:7px;min-width:0}
+.interior-forms-grid .field{width:100%;max-width:100%;height:46px}
+.interior-forms-grid input[type="range"]{accent-color:#d0a469;width:100%}
+.interior-footnote{font-size:11px;line-height:1.55;color:var(--muted,#afa28d);padding:0 4px}
+.interior-footnote strong{color:var(--text,#ede1cc)}
+/* Explicitly distinct light theme, not a recolored dark scene. The 3D space itself stays cinematic. */
+html[data-cigario-theme="marble-white"] .interior-zone-controls,html[data-cigario-theme="marble-white"] .interior-box-overview{background:#ebe3d5;border-color:#c5b699}
+html[data-cigario-theme="marble-white"] .interior-zone-controls button{color:#4a3c30}
+html[data-cigario-theme="marble-white"] .interior-zone-controls button[aria-pressed=true]{color:#1d1912}
+html[data-cigario-theme="marble-white"] .interior-box-overview strong{color:#302921}
+html[data-cigario-theme="marble-white"] .interior-box-overview small{color:#6a584a}
+html[data-cigario-theme="marble-white"] .interior-form{background:#f6f1e8;color:#342e28}
+@media(min-width:520px){.interior-box-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:359px){.interior-slot-overlay{inset:8% 5% 10%;gap:3px}.interior-box-overview{flex-direction:column;align-items:stretch}.interior-forms-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.interior-slot,.interior-box-card{transition:none!important}}

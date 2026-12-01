@@ -1,0 +1,26 @@
+CIGARIO ATELIER 0.8.7 — IMMERSIVE SHOWCASE
+
+RELEASE TYPE: Android debug build + complete source-verifiable Windows build kit
+STATUS: Experimental immersive 3D; Android device graphics, FPS and touch qualification pending
+
+WHAT'S NEW
+- Full-screen first-person humidor room; no cabinet rotation
+- Native Android immersive status/navigation bar handling and one-tap Return to Library
+- Camera gaze smoothing and eased transitions between shelf levels
+- Nine original offline material textures: velvet, suede, felt, plush, leather, cedar, marble, graphite and satin
+- Plush-style empty + positions and polished tray/box interface; 20 slots per cigar box, 30 boxes per humidor
+- Balanced, Showcase and Battery graphics tiers with capped pixel ratio
+- Existing cigar labels, individualized box styles, inventory event history and backup formats preserved
+
+NOT INCLUDED
+- A physically ray-traced AAA engine, scanned photogrammetry, calibrated PBR, real sensor readings or measured hardware FPS
+- Network capability, commerce integrations, external image CDN, or server-side storage
+
+INSTALLATION
+1. Export and verify your personal .cigario backup before installing.
+2. Extract the ZIP fully and run BUILD-APP.cmd on Windows with the required SDKs.
+3. Or use APK-OUTPUT/Cigario-Atelier-0.8.7-87-debug.apk for a test install.
+4. Debug APK signatures may differ; do not uninstall an existing installation until backup restoration is tested.
+5. Verify actual Android graphics, gesture navigation, hardware Back and phone thermals.
+
+The official V0.8.7 plan and test gates are in PROJECT/docs/V087_IMMERSIVE_SHOWCASE.md.

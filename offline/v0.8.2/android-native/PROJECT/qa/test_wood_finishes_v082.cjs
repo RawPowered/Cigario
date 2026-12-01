@@ -1,0 +1,43 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const dir=path.resolve(__dirname,'../app/src/main/assets/web');
+const state=new Map(),records=[];
+const storage={getItem:k=>state.get(k)||null,setItem:(k,v)=>{state.set(k,String(v));records.push(k);}};
+const root={localStorage:storage};root.window=root;
+vm.runInNewContext(fs.readFileSync(path.join(dir,'experience/grand-studio.js'),'utf8'),root);
+const studio=root.CigarioGrandStudio;let assertions=0;
+function test(label,expression){assert.ok(expression,label);assertions++;}
+test('v1 upgrade',studio.restore({body:'marble-white',glass:'smoked',photos:{}}).version===2);
+test('old body preserved',studio.get().body==='marble-white');
+test('eight woods',studio.woods.length===8);
+test('default walnut palette',studio.selectWood('walnut','hum-main'));
+test('wood isolated to humidor',studio.get('hum-main').wood==='walnut'&&studio.get('hum-aging').wood==='oak');
+test('stain isolated',studio.set('stain','#AE51B2','hum-main')&&studio.get('hum-main').stain==='#ae51b2');
+test('grain finite',studio.set('grain',55,'hum-main')&&!studio.set('grain',101,'hum-main'));
+test('sheen finite',studio.set('sheen',15,'hum-main')&&!studio.set('sheen','NaN','hum-main'));
+test('unsafe color rejected',!studio.set('stain','url(https://example.com)','hum-main'));
+test('invalid ID rejected',!studio.selectWood('ebony','../../bad'));
+const backup=studio.get();
+test('archive roundtrip',studio.restore(backup).humidors['hum-main'].wood==='walnut');
+test('other humidor distinct',studio.selectWood('mahogany','hum-aging')&&studio.get('hum-aging').wood==='mahogany');
+test('reset only selected',studio.resetHumidor('hum-main')&&studio.get('hum-main').wood==='oak'&&studio.get('hum-aging').wood==='mahogany');
+test('delete finish',studio.removeHumidor('hum-aging')&&studio.get('hum-aging').wood==='oak');
+assert.throws(()=>studio.sanitize({humidors:{'good':{stain:'bad'}}}));assertions++;
+assert.throws(()=>studio.sanitize({humidors:{'../invalid':{wood:'oak'}}}));assertions++;
+test('no inventory writes',records.every(k=>k==='cigario.grand-studio.v1'));
+const app=fs.readFileSync(path.join(dir,'app.js'),'utf8');new Function(app);assertions++;
+test('app controls wired',app.includes('data-studio-wood')&&app.includes('grand-finish-humidor')&&app.includes('grand-stain-color'));
+test('vault still exports presentation',app.includes('presentation:window.CigarioGrandStudio?.get()'));
+const generator=require('../tools/generate-wood-grain.cjs');
+for(const id of Object.keys(generator.species)){
+ const asset='wood-grain-'+id+'.svg';
+ const expected=generator.generate(id);
+ const actual=fs.readFileSync(path.join(dir,'assets',asset),'utf8');
+ test('offline texture reproducibility: '+id,actual===expected);
+ test('SVG has no scripts or remote URL: '+id,actual.startsWith('<?xml ')&&!/<script|foreignObject|https?:\/\//i.test(actual.replace(/xmlns="http:\/\/www.w3.org\/2000\/svg"/g,'')));
+}
+const html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),sw=fs.readFileSync(path.join(dir,'service-worker.js'),'utf8');
+test('bundled styles',html.includes('experience/wood-finishes.css')&&sw.includes('experience/wood-finishes.css'));
+for(const id of Object.keys(generator.species))test('PWA precaches wood '+id,sw.includes('assets/wood-grain-'+id+'.svg'));
+const css=fs.readFileSync(path.join(dir,'experience/wood-finishes.css'),'utf8');for(const id of Object.keys(generator.species))test('CSS maps '+id,css.includes('wood-grain-'+id+'.svg'));
+console.log(JSON.stringify({status:'PASS',assertions,mode:'offline',stockWrites:0,source:'V0.8.2/Grand Humidor'}));
