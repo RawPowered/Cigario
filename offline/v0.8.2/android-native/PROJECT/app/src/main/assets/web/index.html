@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#101a15">
 <meta name="color-scheme" content="dark light">
-<meta name="description" content="Cigario offline humidor studio. Private inventory and tasting journal for adults 21+. Fictional demonstration records.">
-<title>Cigario Atelier V0.8.2 · My Humidor</title>
+<meta name="description" content="Cigario offline 2D and 3D humidor libraries. Private inventory, separate sample collections, and tasting journal for adults 21+.">
+<title>Cigario Atelier V0.8.5 · Living Library</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -23,18 +23,23 @@
 <link rel="stylesheet" href="experience/humidor-3d.css">
 <link rel="stylesheet" href="experience/portable-vault.css">
 <link rel="stylesheet" href="experience/grand-studio.css">
+<link rel="stylesheet" href="experience/wood-finishes.css">
+<link rel="stylesheet" href="experience/grand-live.css">
+<link rel="stylesheet" href="experience/collection-spaces.css">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; connect-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 </head>
 <body>
 <div id="atelier-boot" class="atelier-boot" role="status" aria-label="Opening Cigario">
  <div class="atelier-boot-inner"><img class="atelier-boot-logo" src="assets/brand-mark.webp" width="108" height="108" alt=""><span class="atelier-boot-wordmark">Cigario</span><span class="atelier-boot-caption">THE PRIVATE COLLECTION</span><span class="atelier-boot-rule"></span></div>
 </div>
-<div id="app" role="application" aria-label="Cigario offline demo"></div>
+<div id="app" role="application" aria-label="Cigario private collection"></div>
 <script src="integration/contract.js" defer></script>
 <script src="integration/client.js" defer></script>
 <script src="experience/portable-vault.js" defer></script>
 <script src="experience/grand-studio.js" defer></script>
 <script src="experience/humidor-3d.js" defer></script>
+<script src="experience/grand-live.js" defer></script>
+<script src="experience/collection-spaces.js" defer></script>
 <script src="app.js" defer></script>
 <!-- Native Android build: all assets are bundled; service worker not needed. -->
 </body>
