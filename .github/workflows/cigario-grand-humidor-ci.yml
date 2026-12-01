@@ -52,7 +52,7 @@ jobs:
           node --check app/src/main/assets/web/experience/interior-first-person.js
           node --check app/src/main/assets/web/experience/interior-ui.js
           node qa/test_first_person_v086.cjs
-          node qa/test_collection_v086.cjs
+          node qa/test_collection_v085.cjs
           node app/src/main/assets/web/qa/test_backend_contract.cjs
           node tools/asset-gate.cjs --self-test
           node qa/test_grand_v082.cjs
