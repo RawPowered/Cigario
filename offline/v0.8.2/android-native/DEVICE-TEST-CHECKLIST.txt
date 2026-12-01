@@ -1,4 +1,4 @@
-CIGARIO ATELIER V0.8.6 — FIRST-PERSON BOX LIBRARY DEVICE GATES
+CIGARIO ATELIER V0.8.7 — FIRST-PERSON BOX LIBRARY DEVICE GATES
 
 [ ] Export an independently verified `.cigario` collection before installing a debug APK.
 [ ] Confirm the debug signature supports in-place upgrade; never uninstall data without a backup.
@@ -20,3 +20,8 @@ CIGARIO ATELIER V0.8.6 — FIRST-PERSON BOX LIBRARY DEVICE GATES
 [ ] Measure FPS, GPU memory, thermals, and repeat 30 room transitions with no orphaned resources.
 
 Automated tests do NOT certify physical WebGL rendering. The photorealistic GLB/PBR quality gate is still open.
+V0.8.7 IMMERSIVE DEVICE TESTS
+- Check true full-screen status/navigation bar hide and safe restored insets via Back and Return to Library.
+- Test touch look and zoom, shelf easing, box tray with 20 + controls and nine materials.
+- Switch all three graphics quality tiers; measure FPS/heat and context loss fallback.
+- Verify sample vs private collections, history/backup round trip, zero stock additions from styling.

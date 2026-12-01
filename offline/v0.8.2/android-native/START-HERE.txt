@@ -1,10 +1,10 @@
-CIGARIO ATELIER V0.8.6 — FIRST-PERSON BOX LIBRARY
+CIGARIO ATELIER V0.8.7 — FIRST-PERSON BOX LIBRARY
 Experimental offline Android debug package | NOT production certified
 
 QUICK START: ANDROID DEVICE
 1. Extract the ZIP to a Windows folder, e.g. D:\Cigario086\.
 2. Precompiled Android debug APK (if included):
-     APK-OUTPUT\Cigario-Atelier-0.8.6-86-debug.apk
+     APK-OUTPUT\Cigario-Atelier-0.8.7-87-debug.apk
 3. On a test device, install the APK. If debug signing certificates differ,
    upgrading in place will fail; SAVE A VERIFIED .cigario EXPORT FIRST.
 4. Open My Collection -> a Humidor -> 3D Library. The interior cannot rotate.
@@ -29,3 +29,4 @@ IMPORTANT
 - Validate graphics fallback and archive restore before release.
 
 Documentation: PROJECT\docs\V086_FIRST_PERSON_BOX_LIBRARY.md
+V0.8.7 Immersive Showcase: Enter a humidor > 3D, use swipe to look and levels to browse, tap a cigar box to inspect its 20 slots, and tap Return to Library at top-left to exit. Android Back also exits immersive mode. Box lining includes nine optional original materials. For device QA see PROJECT/docs/V087_IMMERSIVE_SHOWCASE.md.

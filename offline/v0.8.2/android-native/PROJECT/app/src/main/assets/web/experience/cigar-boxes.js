@@ -1,4 +1,4 @@
-/* Cigario V0.8.6 — offline first-person humidor box positions.
+/* Cigario V0.8.7 — offline first-person humidor box positions.
  * 30 boxes per humidor, 20 physical slots per box, one stock-backed cigar per occupied slot.
  * A slot reference is a display placement, never a stock event or an acquisition.
  * Visual customization is optional. Legacy shelf labels are never inferred.
@@ -8,7 +8,7 @@
 const MAX_BOXES=30, SLOTS=20, PER_ZONE=10, MAX_PER_HUMIDOR=MAX_BOXES*SLOTS;
 const TIERS=['top','middle','bottom'];
 const WOODS=['oak','walnut','cedar','mahogany','cherry','ebony','teak','maple'];
-const LININGS=['cedar','suede','leather','velvet'];
+const LININGS=['cedar','suede','leather','velvet','felt','plush','marble','graphite','satin'];
 const METALS=['brushed-gold','aged-brass','graphite','silver'];
 const WRAPPERS=['natural','claro','colorado','maduro','oscuro'];
 const id=v=>typeof v==='string'&&/^[a-zA-Z0-9-]{1,64}$/.test(v);

@@ -14,6 +14,7 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.JavascriptInterface;
@@ -50,6 +51,7 @@ public final class MainActivity extends Activity {
     private FrameLayout root;
     private android.webkit.ValueCallback<Uri[]> pendingFile;
     private long backPressedAt;
+    private boolean immersiveActive;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override public void onCreate(Bundle savedInstanceState) {
@@ -75,7 +77,7 @@ public final class MainActivity extends Activity {
                 top = insets.getSystemWindowInsetTop();
                 bottom = insets.getSystemWindowInsetBottom();
             }
-            v.setPadding(0, top, 0, bottom);
+            v.setPadding(0, immersiveActive ? 0 : top, 0, immersiveActive ? 0 : bottom);
             return insets;
         });
         root.requestApplyInsets();
@@ -146,6 +148,10 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void setTheme(String id) {
             if (id != null) runOnUiThread(() -> applyTheme(id));
         }
+        /** App-controlled immersive display. The user can exit in DOM or using Android Back. */
+        @JavascriptInterface public void setImmersive(boolean enabled) {
+            runOnUiThread(() -> applyImmersive(enabled));
+        }
         @JavascriptInterface public void savePortableFile(String name, String payload) {
             if (payload == null || payload.length() > 8 * 1024 * 1024 || name == null ||
                 !name.matches("Cigario-[A-Za-z0-9-]{1,80}\\.(cigario|csv)")) {
@@ -164,6 +170,38 @@ public final class MainActivity extends Activity {
                 catch (ActivityNotFoundException ex) {pendingArchiveContent=null;
                     Toast.makeText(MainActivity.this,"No document storage provider found",Toast.LENGTH_LONG).show();}
             });
+        }
+    }
+
+    /** Edge-to-edge first-person showroom, without granting any new Android permissions. */
+    private void applyImmersive(boolean enabled) {
+        if (immersiveActive == enabled) return;
+        immersiveActive = enabled;
+        final View decor = getWindow().getDecorView();
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(!enabled);
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null) {
+                if (enabled) {
+                    controller.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                    controller.setSystemBarsBehavior(
+                        WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                } else {
+                    controller.show(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                }
+            }
+        } else {
+            int flags = decor.getSystemUiVisibility();
+            final int immersive = View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
+                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
+                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN |
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
+            flags = enabled ? (flags | immersive) : (flags & ~immersive);
+            decor.setSystemUiVisibility(flags);
+        }
+        if (root != null) {
+            if (enabled) root.setPadding(0, 0, 0, 0);
+            else root.requestApplyInsets();
         }
     }
 
