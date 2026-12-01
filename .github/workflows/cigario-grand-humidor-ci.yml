@@ -1,4 +1,4 @@
-name: Cigario V085 Living Library Android validation
+name: Cigario V086 First-Person Box Library Android validation
 
 on:
   pull_request:
@@ -48,7 +48,11 @@ jobs:
           node --check app/src/main/assets/web/app.js
           node --check app/src/main/assets/web/experience/grand-studio.js
           node --check app/src/main/assets/web/experience/collection-spaces.js
-          node qa/test_collection_v085.cjs
+          node --check app/src/main/assets/web/experience/cigar-boxes.js
+          node --check app/src/main/assets/web/experience/interior-first-person.js
+          node --check app/src/main/assets/web/experience/interior-ui.js
+          node qa/test_first_person_v086.cjs
+          node qa/test_collection_v086.cjs
           node app/src/main/assets/web/qa/test_backend_contract.cjs
           node tools/asset-gate.cjs --self-test
           node qa/test_grand_v082.cjs
@@ -67,18 +71,18 @@ jobs:
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: gradle --no-daemon --stacktrace :app:assembleDebug
       - name: Package complete Windows build kit
-        run: python3 ../package_source.py "$RUNNER_TEMP/Cigario-Atelier-v085-Grand-Humidor-Windows-Source.zip"
+        run: python3 ../package_source.py "$RUNNER_TEMP/Cigario-Atelier-v086-Grand-Humidor-Windows-Source.zip"
       - name: Upload Windows source kit
         uses: actions/upload-artifact@v4
         with:
-          name: Cigario-Atelier-v085-grand-humidor-source
-          path: ${{ runner.temp }}/Cigario-Atelier-v085-Grand-Humidor-Windows-Source.zip
+          name: Cigario-Atelier-v086-grand-humidor-source
+          path: ${{ runner.temp }}/Cigario-Atelier-v086-Grand-Humidor-Windows-Source.zip
           if-no-files-found: error
           retention-days: 14
       - name: Upload Android debug artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Cigario-Atelier-v085-grand-humidor-debug
+          name: Cigario-Atelier-v086-grand-humidor-debug
           path: offline/v0.8.2/android-native/PROJECT/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
