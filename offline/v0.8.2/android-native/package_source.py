@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create verified Cigario v0.8.4 Windows source build kit; no external dependencies."""
+"""Create verified Cigario v0.8.5 Windows source build kit; no external dependencies."""
 import hashlib
 import json
 import sys
@@ -48,15 +48,15 @@ def add(archive,name,data):
 
 def package(destination):
     sources=eligible_files()
-    with tempfile.TemporaryDirectory(prefix='cigario-v084-') as temp:
+    with tempfile.TemporaryDirectory(prefix='cigario-v085-') as temp:
         source_zip=Path(temp)/'source.zip'
         with zipfile.ZipFile(source_zip,'w') as inner:
             for name,data in sources:
                 add(inner,name,data)
         source_bytes=source_zip.read_bytes()
         manifest={
-            'format':'cigario.source.v084',
-            'version':'0.8.4',
+            'format':'cigario.source.v085',
+            'version':'0.8.5',
             'sourceZipSha256':digest_bytes(source_bytes),
             'files':[{'path':name,'sha256':digest_bytes(data)} for name,data in sources],
         }
