@@ -1,4 +1,4 @@
-name: Cigario V087 Immersive Showcase Android validation
+name: Cigario V088 Grand Vault World Android validation
 
 on:
   pull_request:
@@ -54,6 +54,8 @@ jobs:
           node qa/test_first_person_v086.cjs
           node --check app/src/main/assets/web/experience/immersive-quality.js
           node qa/test_immersive_v087.cjs
+          node --check app/src/main/assets/web/experience/vault-world-v088.js
+          node qa/test_vault_world_v088.cjs
           node qa/test_collection_v085.cjs
           node app/src/main/assets/web/qa/test_backend_contract.cjs
           node tools/asset-gate.cjs --self-test
@@ -73,18 +75,18 @@ jobs:
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: gradle --no-daemon --stacktrace :app:assembleDebug
       - name: Package complete Windows build kit
-        run: python3 ../package_source.py "$RUNNER_TEMP/Cigario-Atelier-v087-Grand-Humidor-Windows-Source.zip"
+        run: python3 ../package_source.py "$RUNNER_TEMP/Cigario-Atelier-v088-Grand-Vault-Windows-Source.zip"
       - name: Upload Windows source kit
         uses: actions/upload-artifact@v4
         with:
-          name: Cigario-Atelier-v087-grand-humidor-source
-          path: ${{ runner.temp }}/Cigario-Atelier-v087-Grand-Humidor-Windows-Source.zip
+          name: Cigario-Atelier-v088-grand-vault-source
+          path: ${{ runner.temp }}/Cigario-Atelier-v088-Grand-Vault-Windows-Source.zip
           if-no-files-found: error
           retention-days: 14
       - name: Upload Android debug artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Cigario-Atelier-v087-grand-humidor-debug
+          name: Cigario-Atelier-v088-grand-vault-debug
           path: offline/v0.8.2/android-native/PROJECT/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
