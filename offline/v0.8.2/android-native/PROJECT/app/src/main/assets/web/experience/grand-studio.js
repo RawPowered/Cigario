@@ -3,7 +3,8 @@
  */
 (function(root){
  'use strict';
- const KEY='cigario.grand-studio.v1';
+ const KEY='cigario.grand-studio.v1', DEMO_KEY='cigario.grand-studio.demo.v085';
+ let activeKey=KEY;
  const choices=Object.freeze({
   body:['earth','leather-black','marble-white','tobacco-brown'],
   wood:['oak','walnut','cedar','mahogany','cherry','ebony','teak','maple'],
@@ -82,14 +83,14 @@
   }
   return clean;
  }
- function load(){try{return sanitize(JSON.parse(root.localStorage.getItem(KEY)||'null'));}catch(_){return sanitize(null);}}
+ function load(){try{return sanitize(JSON.parse(root.localStorage.getItem(activeKey)||'null'));}catch(_){return sanitize(null);}}
  let current=load();
  function get(humidorId){
   const all=JSON.parse(JSON.stringify(current));
   if(!validHumidorId(humidorId))return all;
   return {...all,...(all.humidors[humidorId]||{})};
  }
- function persist(raw){const clean=sanitize(raw);root.localStorage.setItem(KEY,JSON.stringify(clean));current=clean;return get();}
+ function persist(raw){const clean=sanitize(raw);root.localStorage.setItem(activeKey,JSON.stringify(clean));current=clean;return get();}
  function set(key,value,humidorId){
   const v=normalized(key,value);if(v===null)return false;
   if(humidorId!==undefined&&!validHumidorId(humidorId))return false;
@@ -118,6 +119,7 @@
   try{const next=get();delete next.humidors[id];persist(next);return true;}catch(_){return false;}
  }
  const removeHumidor=resetHumidor;
+ function setWorkspace(mode){if(!['personal','demo'].includes(mode))return false;activeKey=mode==='demo'?DEMO_KEY:KEY;current=load();return true;}
  function photo(cigarId){return validCigarId(cigarId)&&Object.prototype.hasOwnProperty.call(current.photos,cigarId)?current.photos[cigarId]:null;}
  async function addPhoto(cigarId,file){
   if(!validCigarId(cigarId))throw Error('Invalid cigar identifier');
@@ -143,5 +145,5 @@
   {id:'marble-white',name:'Marble Gallery',material:'White marble · cream · brushed gold'},
   {id:'tobacco-brown',name:'Cognac Reserve',material:'Walnut · cognac leather · antique brass'}
  ]);
- root.CigarioGrandStudio=Object.freeze({get,set,selectWood,restore,reset,resetHumidor,removeHumidor,photo,addPhoto,clearPhoto,sanitize,choices,woods,stains,definitions,key:KEY,assetGate:'unqualified'});
+ root.CigarioGrandStudio=Object.freeze({get,set,selectWood,restore,reset,resetHumidor,removeHumidor,photo,addPhoto,clearPhoto,sanitize,choices,woods,stains,definitions,setWorkspace,key:KEY,assetGate:'unqualified'});
 })(window);

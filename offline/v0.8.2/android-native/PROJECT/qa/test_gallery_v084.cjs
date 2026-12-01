@@ -16,7 +16,7 @@ const canvas={width:0,height:0,getContext:()=>gl,getBoundingClientRect:()=>({wid
 const stage={querySelector:s=>s==='canvas'?canvas:s==='[data-cabinet-focus-label]'?label:(s.match(/data-cabinet-action="([a-z-]+)"/)?.[1]?controls.get(s.match(/data-cabinet-action="([a-z-]+)"/)[1]):null),querySelectorAll:s=>s==='[data-cabinet-shelf]'?shelves:[],addEventListener:(name,fn)=>stageListeners.set(name,fn),removeEventListener:name=>stageListeners.delete(name),classList:{add:()=>{}}};
 const root={devicePixelRatio:1,requestAnimationFrame:fn=>{pending.push(fn);return ++frameID;},cancelAnimationFrame:()=>{},Image:class{set src(v){assert.ok(/^assets\/wood-grain-[a-z]+\.svg$/.test(v));}},CigarioDisplay:{get:()=>({motion:'auto'})}};root.window=root;root.document={};root.matchMedia=()=>({matches:false});
 vm.runInNewContext(source,root);const api=root.CigarioCabinetLive;
-assert.equal(api.version,'0.8.4-experimental');
+assert.ok(api.version.startsWith('0.8.5-'),'Compatible collection-aware renderer');
 const g=api.geometry(),ids=Object.keys(g);let checks=0;function test(label,ok){assert.ok(ok,label);checks++;}
 test('architecture refined',ids.length>=25 && ids.length<=45);
 test('instrument bezel',ids.includes('instrument_tick'));

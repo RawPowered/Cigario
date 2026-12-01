@@ -13,4 +13,6 @@ Local inventory stays on the device. If you uninstall, the local data is lost un
 exported via Account > Import / Export / Backup first.
 The app id app.cigario.atelier.dev is intentionally distinct from prior experimental APKs.
 
-V0.8.4 source: opt-in refined gallery cabinet; see docs/V084_GALLERY_REFINEMENT.md.
+V0.8.5 source: opt-in refined gallery cabinet; see docs/V084_GALLERY_REFINEMENT.md.
+
+V0.8.5 source: dedicated humidor libraries, shared 2D/3D inventory, explicit shelf assignment and isolated demo. See docs/V085_LIVING_LIBRARY.md.

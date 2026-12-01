@@ -1,4 +1,4 @@
-/* Cigario Grand Humidor v0.8.4: refined authored WebGL exhibition cabinet.
+/* Cigario Grand Humidor v0.8.5: collection-aware offline WebGL cabinet.
  * Structural 3D with independently hinged glass doors, wood grain, gallery trays
  * and bounded orbit. No imported libraries, runtime network, telemetry or sensors.
  * Never represent this modeling study as the approved photoreal final GLB.
@@ -14,7 +14,7 @@ function rotateY(a){const c=Math.cos(a),s=Math.sin(a);return new Float32Array([c
 function perspective(fovy,aspect,near,far){const f=1/Math.tan(fovy/2),a=new Float32Array(16);a[0]=f/aspect;a[5]=f;a[10]=(far+near)/(near-far);a[11]=-1;a[14]=2*far*near/(near-far);return a;}
 function lookAt(eye,target){const sub=(a,b)=>a.map((v,i)=>v-b[i]);const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];const norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};const z=norm(sub(eye,target)),x=norm(cross([0,1,0],z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-x.reduce((s,v,i)=>s+v*eye[i],0),-y.reduce((s,v,i)=>s+v*eye[i],0),-z.reduce((s,v,i)=>s+v*eye[i],0),1]);}
 function rgb(hex){const s=/^#[a-f\d]{6}$/i.test(hex)?hex:'#98704c';return [1,3,5].map(i=>parseInt(s.slice(i,i+2),16)/255);}
-function geometry(){const result={};function group(id){return result[id]||(result[id]={data:[],count:0});}
+function geometry(inventory){const result={};function group(id){return result[id]||(result[id]={data:[],count:0});}
  function quad(id,v,n,uv){const g=group(id),ds=g.data;for(const index of [0,1,2,0,2,3]){ds.push(...v[index],...n,...uv[index]);g.count++;}}
  function box(id,x,y,z,w,h,d){const x0=x-w/2,x1=x+w/2,y0=y-h/2,y1=y+h/2,z0=z-d/2,z1=z+d/2;const uv=[[0,0],[1,0],[1,1],[0,1]];const f=[[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1]],[[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[0,0,-1]],[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0]],[[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[1,0,0]],[[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0]],[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,-1,0]]];for(const a of f)quad(id,a.slice(0,4),a[4],uv);}
  function rod(id,x,y,z,length,r,segments=12){for(let k=0;k<segments;k++){const a=TAU*k/segments,b=TAU*(k+1)/segments;const v=[[x-length/2,y+r*Math.cos(a),z+r*Math.sin(a)],[x+length/2,y+r*Math.cos(a),z+r*Math.sin(a)],[x+length/2,y+r*Math.cos(b),z+r*Math.sin(b)],[x-length/2,y+r*Math.cos(b),z+r*Math.sin(b)]];const mid=(a+b)/2;quad(id,v,[0,Math.cos(mid),Math.sin(mid)],[[0,k/segments],[1,k/segments],[1,(k+1)/segments],[0,(k+1)/segments]]);}}
@@ -57,17 +57,42 @@ function geometry(){const result={};function group(id){return result[id]||(resul
    box('gold',j*.87,y+.27,.55,.72,.025,.025);
   }
  }
- for(let row=0;row<3;row++)for(let n=0;n<8;n++){
-  const x=(n-3.5)*.33,y=1.35-row*1.14,z=.33;
-  rod('tobacco',x,y,z,.275,.055,10);
-  rod('bands',x+.052,y,z,.037,.059,10);
- }
- // Decorative unbranded box faces and low-profile runners, independent of real stock records.
- for(const x of [-1.01,1.01]){
-  box('display_box',x,-.005,-.02,.68,.29,.16);
-  box('gold',x,.14,.07,.56,.014,.018);
-  box('dark',x,-.025,.066,.45,.12,.020);
-  box('gold',x,-.08,.08,.30,.013,.009);
+ // Stock geometry is generated only from the authoritative active lot records. The
+ // baseline exhibition still displays decorative examples in the separate Studio.
+ if(Array.isArray(inventory)){
+  const tiers={top:1.13,middle:-.01,bottom:-1.15};
+  const records=inventory.filter(x=>x&&Object.prototype.hasOwnProperty.call(tiers,x.tier)&&Number.isFinite(x.quantity)&&x.quantity>0).slice(0,60);
+  for(const tier of Object.keys(tiers)){
+   // Grouped representations: four visible packs/boxes per shelf level maximum.
+   // All records remain selectable through the adjacent exact inventory list.
+   const at=records.filter(x=>x.tier===tier),count=Math.min(4,at.length),y=tiers[tier];
+   for(let i=0;i<count;i++){
+    const item=at[i],x=(i-(count-1)/2)*.64,z=.20;
+    if(item.format==='Box'||item.format==='Pack'){
+     box('stock_box',x,y+.24,z,.52,.26,.47);
+     box('stock_label',x,y+.24,z+.248,.41,.16,.012);
+     box('stock_band',x,y+.34,z+.258,.33,.016,.014);
+    }else{
+     for(let k=0;k<Math.min(3,item.quantity);k++){
+      const z1=.11+k*.11;rod('stock_tobacco',x,y+.19,z1,.38,.055,10);
+      rod('stock_bands',x+.048,y+.19,z1,.038,.059,10);
+     }
+    }
+   }
+  }
+ }else{
+  // Offline showroom sample artwork. Not used in a real collector's 3D library.
+  for(let row=0;row<3;row++)for(let n=0;n<8;n++){
+   const x=(n-3.5)*.33,y=1.35-row*1.14,z=.33;
+   rod('tobacco',x,y,z,.275,.055,10);
+   rod('bands',x+.052,y,z,.037,.059,10);
+  }
+  for(const x of [-1.01,1.01]){
+   box('display_box',x,-.005,-.02,.68,.29,.16);
+   box('gold',x,.14,.07,.56,.014,.018);
+   box('dark',x,-.025,.066,.45,.12,.020);
+   box('gold',x,-.08,.08,.30,.013,.009);
+  }
  }
  // Gold instrument panel: values shown in interface as illustrative, never a live sensor.
  box('gold',0,-1.76,.56,.95,.28,.19);
@@ -113,9 +138,9 @@ function geometry(){const result={};function group(id){return result[id]||(resul
 const VERT=`attribute vec3 aPosition;attribute vec3 aNormal;attribute vec2 aUV;uniform mat4 uProjection,uView,uModel;varying vec3 vNormal,vPosition;varying vec2 vUV;void main(){vec4 wp=uModel*vec4(aPosition,1.0);vPosition=wp.xyz;vNormal=mat3(uModel)*aNormal;vUV=aUV;gl_Position=uProjection*uView*wp;}`;
 const FRAG=`precision mediump float;varying vec3 vNormal,vPosition;varying vec2 vUV;uniform vec3 uBase,uCamera,uWarm;uniform float uMetal,uGloss,uWood,uGlass,uGrain,uEmissive;uniform sampler2D uTexture;void main(){vec3 n=normalize(vNormal);vec3 a=normalize(vec3(-.42,.84,.71));vec3 b=normalize(vec3(.75,.56,.45));float d1=max(dot(n,a),0.0),d2=max(dot(n,b),0.0);vec3 l=vec3(.30,.32,.32)+d1*uWarm*.70+d2*vec3(.26,.31,.37);vec3 col=uBase;if(uWood>.5){vec3 tx=texture2D(uTexture,vUV*vec2(1.0,1.9)).rgb;col=mix(uBase,tx*uBase*1.8,uGrain*.60);}vec3 view=normalize(uCamera-vPosition);vec3 halfV=normalize(view+a);float spec=pow(max(dot(n,halfV),0.0),mix(17.0,86.0,uGloss));vec3 lit=col*l+(vec3(.9,.8,.61)*uMetal+vec3(.25))*spec*(.12+uGloss*.55)+col*uEmissive;if(uGlass>.0){float fres=pow(1.0-max(dot(view,n),0.0),3.0);lit=mix(lit,vec3(.84,.92,1.0),fres*.35);gl_FragColor=vec4(lit,clamp(uGlass+fres*.29,.06,.79));}else{lit=lit/(vec3(1.0)+lit*.18);gl_FragColor=vec4(pow(lit,vec3(.87)),1.0);}}`;
 function createProgram(gl){const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error('Cabinet WebGL shader: '+gl.getShaderInfoLog(s));return s;};const prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VERT));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FRAG));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('Cabinet WebGL link: '+gl.getProgramInfoLog(prog));return prog;}
-const aliases={wood:'wood',dark:'dark',cedar:'cedar',gold:'gold',light:'light',tray:'tray',tobacco:'tobacco',bands:'bands',plaque:'gold',instrument_tick:'light',display_box:'box'};
+const aliases={stock_box:'box',stock_label:'light',stock_band:'gold',stock_tobacco:'tobacco',stock_bands:'bands',wood:'wood',dark:'dark',cedar:'cedar',gold:'gold',light:'light',tray:'tray',tobacco:'tobacco',bands:'bands',plaque:'gold',instrument_tick:'light',display_box:'box'};
 function info(id){if(id.startsWith('shelf_'))return 'light';if(id.startsWith('door_')){if(id.endsWith('_wood'))return 'wood';if(id.endsWith('_inset'))return 'dark';if(id.endsWith('_glass'))return 'glass';return 'gold';}return aliases[id]||id;}
-function create(canvas,finish,initial){const gl=canvas.getContext('webgl',{antialias:true,alpha:false,premultipliedAlpha:false,depth:true,powerPreference:'low-power'});if(!gl)throw Error('WebGL unavailable; showing the approved concept instead.');const program=createProgram(gl),model=geometry();gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(.055,.075,.063,1);const pos=gl.getAttribLocation(program,'aPosition'),normal=gl.getAttribLocation(program,'aNormal'),uv=gl.getAttribLocation(program,'aUV');const uni={};for(const n of ['uProjection','uView','uModel','uBase','uCamera','uWarm','uMetal','uGloss','uWood','uGlass','uGrain','uTexture','uEmissive'])uni[n]=gl.getUniformLocation(program,n);
+function create(canvas,finish,initial,options){const inventoryMode=options?.inventoryMode===true;const gl=canvas.getContext('webgl',{antialias:true,alpha:false,premultipliedAlpha:false,depth:true,powerPreference:'low-power'});if(!gl)throw Error('WebGL unavailable; showing the approved concept instead.');const program=createProgram(gl),model=geometry(inventoryMode?options?.inventory||[]:undefined);gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(.055,.075,.063,1);const pos=gl.getAttribLocation(program,'aPosition'),normal=gl.getAttribLocation(program,'aNormal'),uv=gl.getAttribLocation(program,'aUV');const uni={};for(const n of ['uProjection','uView','uModel','uBase','uCamera','uWarm','uMetal','uGloss','uWood','uGlass','uGrain','uTexture','uEmissive'])uni[n]=gl.getUniformLocation(program,n);
  const buffers={};for(const [id,item]of Object.entries(model)){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(item.data),gl.STATIC_DRAW);buffers[id]={buffer:b,count:item.count};}
  const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([180,147,111,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  let finishState=finish||{},yYaw=-.18,elevation=.06,zoom=7.45,doors={left:0,right:0},targets={left:0,right:0},frame=0,dead=false,loadSeq=0,selected='all',focusY=.25,focusTarget=.25;
@@ -148,11 +173,11 @@ function create(canvas,finish,initial){const gl=canvas.getContext('webgl',{antia
  if(Math.abs(dist)>.003){focusY+=reduced()?dist:dist*.18;moving=true;}else focusY=focusTarget;for(const side of ['left','right']){const diff=targets[side]-doors[side];if(Math.abs(diff)>.003){doors[side]+=diff*.22;moving=true;}else doors[side]=targets[side];}draw();if(moving)request();}
  function request(){if(!dead&&!frame)frame=root.requestAnimationFrame(tick);}
  const onLost=e=>{e.preventDefault();dead=true;const node=canvas.closest('.grand-live-stage');node?.classList.add('grand-live-unavailable');const status=node?.querySelector('[data-cabinet-status]');if(status)status.textContent='3D graphics were interrupted. Return to the concept view; inventory data is safe.';};canvas.addEventListener('webglcontextlost',onLost,false);
- if(initial)restore(initial);loadGrain();request();return {gl,geometry:model,setFinish,angle,reset,restore,orbit,scale,setShelf,request,destroy(){dead=true;if(frame)root.cancelAnimationFrame(frame);canvas.removeEventListener('webglcontextlost',onLost);Object.values(buffers).forEach(b=>gl.deleteBuffer(b.buffer));gl.deleteTexture(tex);gl.deleteProgram(program);},snapshot(){return {yaw:yYaw,elevation,zoom,doors:{...doors},targets:{...targets},selected,focusY,meshGroups:Object.keys(model).length,triangles:Object.values(model).reduce((sum,g)=>sum+g.count/3,0)};}};
+ if(initial)restore(initial);loadGrain();request();return {gl,geometry:model,setFinish,angle,reset,restore,orbit,scale,setShelf,request,destroy(){dead=true;if(frame)root.cancelAnimationFrame(frame);canvas.removeEventListener('webglcontextlost',onLost);Object.values(buffers).forEach(b=>gl.deleteBuffer(b.buffer));gl.deleteTexture(tex);gl.deleteProgram(program);},snapshot(){return {yaw:yYaw,elevation,zoom,doors:{...doors},targets:{...targets},selected,focusY,inventoryMode,meshGroups:Object.keys(model).length,triangles:Object.values(model).reduce((sum,g)=>sum+g.count/3,0)};}};
 }
 let active=null;
 function unmount(){if(active){active.cleanup();active=null;}}
-function mount(element,finish,initial){unmount();if(!element)return false;const canvas=element.querySelector('canvas');if(!canvas)return false;let scene;try{scene=create(canvas,finish,initial);}catch(error){element.classList.add('grand-live-unavailable');const status=element.querySelector('[data-cabinet-status]');if(status)status.textContent=String(error.message||error);return false;}
+function mount(element,finish,initial,options){unmount();if(!element)return false;const canvas=element.querySelector('canvas');if(!canvas)return false;let scene;try{scene=create(canvas,finish,initial,options);}catch(error){element.classList.add('grand-live-unavailable');const status=element.querySelector('[data-cabinet-status]');if(status)status.textContent=String(error.message||error);return false;}
  const points=new Map();let pinchDistance=0;
  const distance=()=>{const items=[...points.values()];return items.length<2?0:Math.hypot(items[0].x-items[1].x,items[0].y-items[1].y);};
  const down=e=>{points.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture?.(e.pointerId);if(points.size>=2)pinchDistance=distance();};
@@ -178,5 +203,5 @@ function mount(element,finish,initial){unmount();if(!element)return false;const 
  const select=e=>{if(e.target?.dataset?.cabinetShelf)scene.setShelf(e.target.value);};element.addEventListener('change',select);
  let resize=null;if(typeof ResizeObserver!=='undefined'){resize=new ResizeObserver(()=>scene.request());resize.observe(canvas);}active={element,scene,cleanup(){canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',stop);canvas.removeEventListener('pointercancel',stop);canvas.removeEventListener('keydown',key);canvas.removeEventListener('wheel',wheel);element.removeEventListener('click',onTap);element.removeEventListener('change',select);resize?.disconnect();scene.destroy();}};return true;
 }
-root.CigarioCabinetLive=Object.freeze({mount,unmount,update(finish){active?.scene.setFinish(finish);},isMounted(){return !!active;},diagnostics(){return active?.scene.snapshot()||null;},geometry,version:'0.8.4-experimental'});
+root.CigarioCabinetLive=Object.freeze({mount,unmount,update(finish){active?.scene.setFinish(finish);},focus(tier){return active?.scene.setShelf(tier)||false;},isMounted(){return !!active;},diagnostics(){return active?.scene.snapshot()||null;},geometry,version:'0.8.5-collection'});
 })(window);

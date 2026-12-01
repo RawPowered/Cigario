@@ -1,22 +1,20 @@
-CIGARIO ATELIER V0.8.4 — EXPERIMENTAL GRAND HUMIDOR DEVICE GATE
+CIGARIO ATELIER V0.8.5 -- LIVING LIBRARY DEVICE TEST CHECKLIST
 
-1. Before upgrading, SAVE a verified .cigario backup; preserve original device data.
-2. Run BUILD-APP.cmd and inspect BUILD-LOG.txt and TEST-LOG.txt. Android versionCode must be 84.
-3. Install/debug-test via CONNECTED-TEST.cmd. Debug-signing mismatches may block upgrades.
-4. Launch offline: verify inventory and journal before enabling 3D. Do not assume demo records are verified catalog entries.
-5. My Humidor -> Customize Cabinet: approved photographic concept artwork must be the default.
-6. Tap Interactive 3D: real geometry should display with independent left/right hinged glass doors.
-7. Orbit with finger, pinch to zoom, use arrow keys and reset. Confirm responsive transitions and no scroll trap.
-8. Select all eight wood finishes, custom stain/grain/sheen, metal, glass and lighting; verify the 3D model visibly responds.
-9. Disable 3D in Appearance & Reading: concept and inventory must remain available immediately.
-10. Disable WebGL / simulate graphics context loss: concept art must display with no dead 3D controls or crash.
-11. Enable reduced motion: door controls should open/close without prolonged animation.
-12. Repeatedly leave/return to Studio 30 times. Measure FPS/thermals/GPU usage; test 390x844 and 430x932.
-13. Save + restore plaintext and encrypted .cigario files. Verify inventory history and per-humidor finishes unchanged.
-14. Re-test cover photos, offline import/export, age entry, color-picker, and all four themes.
-15. Save DEVICE-LOGCAT.txt, test logs and screenshots with any failures.
+[ ] Export a verified .cigario backup BEFORE installing the new debug APK.
+[ ] Verify debug application ID/signature matches old install; never uninstall a data-bearing old app before backing it up.
+[ ] Age declaration -> fresh setup -> Start My Collection: one empty private humidor and zero cigars.
+[ ] Sample Collection is offered explicitly; it contains clearly fictional records and never mixes with private records.
+[ ] Switch back and forth, including after full app restart: counts, shelf layouts and cabinet finishes remain separate.
+[ ] Import pre-V0.8.5 backup: original lots, events, journal, and notes still present; ambiguous free-text positions remain Unplaced.
+[ ] My Collection has Library/3D switch; every humidor card opens its own Library or interactive cabinet.
+[ ] Within a humidor, Library/3D toggle preserves humidor ID, stock totals, filters and camera focus.
+[ ] Define upper/middle/lower shelf; place and move full/partial lots; validate child lot and journal transfer events.
+[ ] Select 3D shelf level and a stored cigar; exact lot detail, quantity, history and consume actions match Library.
+[ ] No decorative cigar objects represent user inventory. Cabinet proxies appear only for active placed lots.
+[ ] Leave 3D, return to same humidor, and verify camera/hinge state. Check Android Back navigation.
+[ ] Verify new shelf layout and saved finishes survive .cigario round trip and device restart.
+[ ] Test WebGL unavailable/context lost: fallback concept + functional 2D room, no dead action buttons.
+[ ] Test dark/light and reduced-motion, landscape, 360x740, 390x844 and 430x932 screens.
+[ ] Check 30 repeated 2D/3D mode switches, battery/thermals/FPS, device logcat, no unexpected network requests.
 
-The WebGL cabinet is an experimental gallery scene, NOT the final approved photorealistic PBR/GLB.
-No hardware visual/performance certification is claimed by passing Node/CI alone.
-
-V0.8.4: Test upper/middle/lower gallery focusing and UI button state after wood changes, both-door toggle, real-recorded location chips, and camera stability through repeated re-renders.
+AUTOMATED NODE/CI CHECKS DO NOT CERTIFY REAL GPU QUALITY. This is an experimental renderer; the final photorealistic GLB remains gated.
