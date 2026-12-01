@@ -1,16 +1,18 @@
-CIGARIO ATELIER V0.8.5 — GRAND HUMIDOR LIVE STUDY
+CIGARIO ATELIER V0.8.6 — FIRST-PERSON BOX LIBRARY
 Experimental offline Android debug package | NOT production certified
 
 QUICK START: ANDROID DEVICE
-1. Extract the ZIP to a Windows folder, e.g. D:\Cigario083\.
+1. Extract the ZIP to a Windows folder, e.g. D:\Cigario086\.
 2. Precompiled Android debug APK (if included):
-     APK-OUTPUT\Cigario-Atelier-0.8.5-85-debug.apk
+     APK-OUTPUT\Cigario-Atelier-0.8.6-86-debug.apk
 3. On a test device, install the APK. If debug signing certificates differ,
    upgrading in place will fail; SAVE A VERIFIED .cigario EXPORT FIRST.
-4. Open My Humidor -> Customize Cabinet. Default = APPROVED CONCEPT ART.
-5. Tap Interactive 3D to explicitly opt in. Use finger orbit, pinch zoom,
-   separate glass-door controls and reset. Revert to Concept at any time.
-6. This is a light WebGL design study, NOT the final photorealistic GLB.
+4. Open My Collection -> a Humidor -> 3D Library. The interior cannot rotate.
+5. Choose an upper/middle/lower level, create or open a cigar box.
+6. Tap + in an empty slot to place an existing recorded cigar; inspect an occupied slot.
+7. Each humidor supports 30 boxes (10 per level) and each box has 20 positions.
+8. Styling a box or cigar is OPTIONAL and never changes inventory stock.
+9. This is an experimental WebGL study, NOT the final photorealistic GLB.
 
 REBUILD ON WINDOWS
 1. Keep BUILD-APP.cmd, BUILD.ps1, source.zip, source-manifest.json and
@@ -22,8 +24,8 @@ REBUILD ON WINDOWS
 IMPORTANT
 - No Internet connection, remote account, or cloud APIs are used by this build.
 - The cigar collection and journals remain fully available with 3D off.
-- The decorative cabinet is NOT an exact arrangement of real cigar lots.
+- The first-person box library displays only explicit one-cigar-per-slot assignments.
 - No physical-device FPS, display fidelity or PBR scene approval is claimed.
 - Validate graphics fallback and archive restore before release.
 
-Documentation: PROJECT\docs\V083_LIVE_CABINET.md
+Documentation: PROJECT\docs\V086_FIRST_PERSON_BOX_LIBRARY.md

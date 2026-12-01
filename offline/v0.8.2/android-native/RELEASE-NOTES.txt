@@ -1,0 +1,7 @@
+CIGARIO ATELIER 0.8.6 — FIRST-PERSON BOX LIBRARY
+
+- Fixed-world first-person interior browsing replaces rotating external cabinet inside the 3D Library.
+- Up to 30 cigar boxes per humidor (10 per gallery level), each with 20 numbered positions.
+- Empty + actions, stock-backed placement, box finish customization, printed cigar band names.
+- Offline 2D library, demo/personal separation, journal and archival backups preserved.
+- Experimental WebGL geometry, not final photorealistic GLB. Real-device QA remains open.

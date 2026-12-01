@@ -1,5 +1,5 @@
 'use strict';
-/* Cigario Atelier v0.8.5: unified per-humidor libraries, offline 2D/3D collection. */
+/* Cigario Atelier v0.8.6: inside-view first-person cigar box libraries. */
 const svgPaths={
  leaf:'<path d="M20 4C9 4 4 10 4 19c9 0 15-6 16-15Z"/><path d="M4 20C8 15 12 11 20 4"/>',
  search:'<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/>',
@@ -79,31 +79,32 @@ function migrate(data){
   }
   if(!known.has(l.humidorId))throw new Error('Unknown humidor in imported data');
  }
- return window.CigarioCollectionSpaces?.normalize(d)||d;
+ return window.CigarioBoxes?.normalize(window.CigarioCollectionSpaces?.normalize(d)||d)||d;
 }
 const collectionSpaces=window.CigarioCollectionSpaces;
+const boxesEngine=window.CigarioBoxes;
 let collectionMode=null;
 try{collectionMode=collectionSpaces?.selectMode(localStorage)||null;}catch(_){collectionMode=null;}
 window.CigarioGrandStudio?.setWorkspace(collectionMode==='demo'?'demo':'personal');
 let loadWarning='';
 function load(){
  try{
-  if(!collectionMode)return collectionSpaces.empty();
+  if(!collectionMode)return boxesEngine.normalize(collectionSpaces.empty());
   if(collectionMode==='demo'){
    const raw=localStorage.getItem(collectionSpaces.DEMO_KEY);
-   return raw?migrate(JSON.parse(raw)):collectionSpaces.demo();
+   return raw?migrate(JSON.parse(raw)):boxesEngine.seedDemo(collectionSpaces.demo());
   }
   const newer=localStorage.getItem(KEY),older=localStorage.getItem(LEGACY_KEY);
-  const result=newer||older?migrate(JSON.parse(newer||older)):collectionSpaces.empty();
+  const result=newer||older?migrate(JSON.parse(newer||older)):boxesEngine.normalize(collectionSpaces.empty());
   if(!newer&&older)localStorage.setItem(KEY,JSON.stringify(result));
   return result;
- }catch(err){loadWarning='Existing storage could not be read. Nothing was erased. Restore a verified backup before making further changes.';return collectionSpaces.empty();}
+ }catch(err){loadWarning='Existing storage could not be read. Nothing was erased. Restore a verified backup before making further changes.';return boxesEngine.normalize(collectionSpaces.empty());}
 }
 let db=load();
 const app=document.getElementById('app');
 // Track the loaded snapshot once; later user edits will be recorded as local-only pending revisions.
 if(collectionMode==='personal')try{window.CigarioIntegration?.commitLocal(db);}catch(err){loadWarning=String(err?.message||err);}
-let st={visualHumidorId:'hum-main',screen:collectionMode?'home':'setup',selected:'san-marco',lotId:db.lots[0]?.id||'',query:'',wrapper:'All',vitola:'All',inventoryQuery:'',humidorFilter:'all',locationFilter:'',sort:'recent',renameId:'',reviewTab:'overview',reviewRating:4,reviewMode:'quick',qty:1,format:'Single',notice:loadWarning,accepted:localStorage.getItem('cigario-age-21')==='yes',backupText:'',backupMode:'json',journalPage:0,grandPhotoCigarId:'san-marco',grandFinishHumidorId:db.humidors[0]?.id||'hum-main',cabinetViewState:null,cabinetMountedHumidorId:null,cabinetPreviewMode:'concept',collectionView:'library',roomView:'library',activeHumidorId:db.humidors[0]?.id||'',roomTier:'all',lotOrigin:'humidor',setupSeen:false};
+let st={visualHumidorId:'hum-main',screen:collectionMode?'home':'setup',selected:'san-marco',lotId:db.lots[0]?.id||'',query:'',wrapper:'All',vitola:'All',inventoryQuery:'',humidorFilter:'all',locationFilter:'',sort:'recent',renameId:'',reviewTab:'overview',reviewRating:4,reviewMode:'quick',qty:1,format:'Single',notice:loadWarning,accepted:localStorage.getItem('cigario-age-21')==='yes',backupText:'',backupMode:'json',journalPage:0,grandPhotoCigarId:'san-marco',grandFinishHumidorId:db.humidors[0]?.id||'hum-main',cabinetViewState:null,cabinetMountedHumidorId:null,cabinetPreviewMode:'concept',collectionView:'library',roomView:'library',activeHumidorId:db.humidors[0]?.id||'',roomTier:'all',lotOrigin:'humidor',setupSeen:false,insideBoxId:null,insideSlot:null,insideInspect:false,insidePicker:null,insideZone:'top',insideStyleBox:false,insideStyleCigar:false,insideRenameBox:false,insideCamera:null};
 const uuid=()=>('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
 const getHumidor=hid=>db.humidors.find(h=>h.id===hid)||{id:hid,name:'Unknown Humidor',notes:''};
 const locLabel=l=>getHumidor(l.humidorId).name+(l.location?' · '+l.location:'');
@@ -117,7 +118,8 @@ const currentCigar=()=>findCigar(st.selected);
 function save(){
  try{
   if(!collectionMode)throw Error('Choose a collection first');
-  const storageKey=collectionMode==='demo'?collectionSpaces.DEMO_KEY:KEY;
+   const storageKey=collectionMode==='demo'?collectionSpaces.DEMO_KEY:KEY;
+   boxesEngine.reconcile(db,uuid,TODAY);boxesEngine.normalize(db);
   localStorage.setItem(storageKey,JSON.stringify(db));
   localStorage.setItem(collectionSpaces.MODE_KEY,collectionMode);
   if(collectionMode==='personal'&&window.CigarioIntegration)window.CigarioIntegration.commitLocal(db);
@@ -131,7 +133,7 @@ function chooseCollection(mode){
  if(!save()){collectionMode=oldMode;window.CigarioGrandStudio?.setWorkspace(oldMode==='demo'?'demo':'personal');db=oldDb;return false;}
  st.activeHumidorId=db.humidors[0]?.id||'';st.grandFinishHumidorId=st.activeHumidorId;
  st.humidorFilter='all';st.locationFilter='';st.roomTier='all';st.inventoryQuery='';st.roomView='library';
- st.lotId=db.lots[0]?.id||'';return true;
+  st.lotId=db.lots[0]?.id||'';st.insideBoxId=null;st.insideSlot=null;st.insidePicker=null;st.insideInspect=false;return true;
 }
 function notify(msg){st.notice=msg;render();}
 let routeMotion='';
@@ -225,23 +227,16 @@ function roomLotsMarkup(room){const rows=roomLots(room);return `<div class="coll
 function roomLocationControls(room){return `<div class="room-locations"><div class="collection-overline"><h3>Recorded shelves</h3><button type="button" class="compact-action" data-show-shelf-form="1">Add shelf</button></div>${st.showShelfForm?`<form id="add-shelf-form" class="shelf-form"><input class="field" name="name" maxlength="50" placeholder="Shelf name (e.g. Middle tray)" required><select class="field" name="tier"><option value="top">Upper</option><option value="middle">Middle</option><option value="bottom">Lower</option></select><button type="submit" class="secondary">Create shelf</button></form>`:''}
  <div class="shelf-pills">${room.shelves.map(x=>`<button type="button" data-room-shelf="${e(x.shelf.id)}" aria-pressed="${st.activeShelfId===x.shelf.id}">${e(x.shelf.name)} <small>${e(x.shelf.tier)} · ${x.quantity}</small></button>`).join('')}${room.shelves.length?'':'<p class="subtle-note">No shelves defined yet. Add one and assign a lot to place it in 3D.</p>'}</div></div>`;}
 function room3D(room){
- const p=window.CigarioGrandStudio?.get(room.humidor.id)||{body:'earth'};
- const shelfButtons=collectionSpaces.VALID_TIERS.map(t=>{const matching=collectionSpaces.atTier(room,t);const qty=matching.reduce((n,x)=>n+x.quantity,0);const name={top:'Upper',middle:'Middle',bottom:'Lower'}[t];return `<button type="button" data-room-tier="${t}" aria-pressed="${st.roomTier===t}"><strong>${name}</strong><span>${qty} cigars</span></button>`;}).join('');
- return `<section class="room-live"><div class="room-live-title"><h2>${e(room.humidor.name)} · 3D Library</h2><small>Recorded holdings · cabinet shelves and active stock</small></div>
- <div class="grand-live-stage" id="grand-live-stage" aria-label="Interactive 3D view of ${e(room.humidor.name)}">
- <div class="grand-live-top"><span>PRIVATE HUMIDOR · OFFLINE</span><span>${room.total} RECORDED</span></div>
- <canvas tabindex="0" aria-label="Drag to rotate the cabinet; use shelf buttons to inspect holdings"></canvas><img class="grand-live-fallback" src="assets/grand-humidor-${e(p.body)}-concept.webp" alt="Cabinet concept fallback">
- <div class="room-3d-shelf-overlays" aria-label="Select real cabinet shelf level">${shelfButtons}</div>
- <div class="grand-live-actions"><button type="button" data-cabinet-action="left">Left door</button><button type="button" data-cabinet-action="right">Right door</button><button type="button" data-cabinet-action="both">Open both</button><button type="button" data-cabinet-action="reset">Reset view</button></div><div class="grand-live-meta"><strong>${room.total} recorded cigars</strong><span data-cabinet-status>Cabinet location indicators use saved shelf assignments</span></div></div>
- <div class="collection-explainer">Cigar groups and boxes represent active recorded lots by shelf level. Exact physical spacing is approximate. Choose a shelf or a cigar below to open the same record and history as Library.</div>
- ${room.unplaced.length?`<button type="button" class="room-unplaced" data-room-tier="unplaced">${room.unplacedQuantity} cigars need shelf assignment · Review</button>`:''}
+ const interior=window.CigarioInteriorUI;
+ const scene=interior?.render({db,room,state:st,esc:e,lookup:findCigar,boxesEngine})||'<p>Interior view unavailable.</p>';
+ return `${scene}<div class="collection-explainer">The cabinet stays fixed while you browse. Every 3D cigar is linked to an existing inventory lot; unassigned stock is never fabricated. The original recorded shelf filters remain available below.</div>
  <div class="shelf-pills"><button type="button" data-room-tier="all" aria-pressed="${st.roomTier==='all'}">All holdings</button>${collectionSpaces.VALID_TIERS.map(t=>`<button type="button" data-room-tier="${t}" aria-pressed="${st.roomTier===t}">${{top:'Upper',middle:'Middle',bottom:'Lower'}[t]}</button>`).join('')}</div>
- <div class="collection-records" id="room-results">${roomLotsMarkup(room)}</div></section>`;
+ <div class="collection-records" id="room-results">${roomLotsMarkup(room)}</div>`;
 }
 function humidorRoom(){
  const h=activeRoom();if(!h)return '<div class="empty">Create a humidor to begin.</div>';
  const room=roomSummary(h.id);if(!room)return '<div class="empty">Humidor not found.</div>';
- return `${demoFlag()}<div class="room-header"><div class="atelier-overline">MY COLLECTION / ${e(h.name)}</div><h1>${e(h.name)}</h1><p>${room.total} cigars · ${room.lots.length} active lots · ${room.shelves.length} shelves</p><div class="room-actions"><button type="button" class="compact-action" data-room-design="1">${icon('note',15)} Customize this cabinet</button></div></div>
+ return `${demoFlag()}<div class="room-header"><div class="atelier-overline">MY COLLECTION / ${e(h.name)}</div><h1>${e(h.name)}</h1><p>${room.total} cigars · ${room.lots.length} active lots · ${(h.boxes||[]).length}/30 cigar boxes</p><div class="room-actions"><button type="button" class="compact-action" data-room-design="1">${icon('note',15)} Customize this cabinet</button></div></div>
  ${modeSwitch(st.roomView,'room')}
  ${st.roomView==='3d'?room3D(room):`<section class="collection-standard"><div class="room-standard-stats"><strong>${room.total}</strong><span>Recorded cigars in ${e(h.name)}</span></div><label class="search-field">${icon('search')}<input id="inventory-query" value="${e(st.inventoryQuery)}" placeholder="Search this humidor" aria-label="Search this humidor"></label><div class="shelf-pills"><button type="button" data-room-tier="all" aria-pressed="${st.roomTier==='all'}">All shelves</button>${collectionSpaces.VALID_TIERS.map(t=>`<button type="button" data-room-tier="${t}" aria-pressed="${st.roomTier===t}">${{top:'Upper',middle:'Middle',bottom:'Lower'}[t]}</button>`).join('')}<button type="button" data-room-tier="unplaced" aria-pressed="${st.roomTier==='unplaced'}">Unplaced · ${room.unplacedQuantity}</button></div><div id="room-results">${roomLotsMarkup(room)}</div></section>`}
  ${roomLocationControls(room)}
@@ -365,11 +360,17 @@ function setup(){return `<section class="collection-setup"><div class="atelier-o
 function age(){return `<div class="age-screen"><div class="age-inner"><div class="logo" style="justify-content:center"><span class="logo-mark">${icon('leaf')}</span>Cigario</div><div class="age-shield">${icon('shield',48)}</div><h1>Your collection,<br>beautifully organized.</h1><p>Cigario is a private reference and inventory prototype for adults aged 21 and over. No purchase or tobacco promotion functionality is included.</p><button class="primary" data-age="yes">I am 21 or older</button><button class="btn-plain" data-age="no">I am under 21</button><small>This declaration does not verify age or identity.</small></div></div>`;}
 function render(){const previousScene=window.CigarioCabinetLive?.diagnostics();
  if(previousScene&&st.cabinetMountedHumidorId)st.cabinetViewState={id:st.cabinetMountedHumidorId,view:previousScene};
- window.CigarioCabinetLive?.unmount();st.cabinetMountedHumidorId=null;window.Cigario3D?.unmount();if(!st.accepted){app.innerHTML=age();return;}
+ window.CigarioCabinetLive?.unmount();window.CigarioInterior3D?.unmount();st.cabinetMountedHumidorId=null;window.Cigario3D?.unmount();if(!st.accepted){app.innerHTML=age();return;}
  if(!collectionMode)st.screen='setup';
  const screens={setup,home,search,detail,add,humidor,'humidor-room':humidorRoom,humidors,studio:grandStudio,lot,edit,transfer,adjust,journal,scan,account,appearance,reading,backup,readiness};const content=(screens[st.screen]||home)();
 const dock=st.screen==='detail'?`<div class="action-dock"><button class="primary" data-go="add">${icon('box',18)} Add to Humidor</button></div>`:st.screen==='add'?`<div class="action-dock"><button class="primary" type="submit" form="add-form">${icon('box',18)} Save to Inventory</button></div>`:st.screen==='appearance'?`<div class="action-dock"><button class="primary" data-apply-theme="1">Apply selected finish</button></div>`:'';
-app.innerHTML=`<div class="app-layout">${header()}<main class="page ${dock?'page-with-dock':''} ${routeMotion}" data-screen="${e(st.screen)}">${content}</main>${dock}${st.screen==='setup'?'':navbar()}<span class="sample-tag">CIGARIO v0.8.5 · ${collectionMode==='demo'?'SAMPLE COLLECTION':collectionMode==='personal'?'MY COLLECTION':'SELECT A COLLECTION'}</span>${st.notice?`<div class="toast" role="status" aria-live="polite">${e(st.notice)}</div>`:''}</div><span class="desktop-message">CIGARIO · MOBILE DESIGN PREVIEW</span>`;routeMotion='';if((st.screen==='studio'&&st.cabinetPreviewMode==='live'||st.screen==='humidor-room'&&st.roomView==='3d')&&window.CigarioDisplay?.get()?.threeD===true){
+app.innerHTML=`<div class="app-layout">${header()}<main class="page ${dock?'page-with-dock':''} ${routeMotion}" data-screen="${e(st.screen)}">${content}</main>${dock}${st.screen==='setup'?'':navbar()}<span class="sample-tag">CIGARIO v0.8.6 · ${collectionMode==='demo'?'SAMPLE COLLECTION':collectionMode==='personal'?'MY COLLECTION':'SELECT A COLLECTION'}</span>${st.notice?`<div class="toast" role="status" aria-live="polite">${e(st.notice)}</div>`:''}</div><span class="desktop-message">CIGARIO · MOBILE DESIGN PREVIEW</span>`;routeMotion='';if(st.screen==='humidor-room'&&st.roomView==='3d'){
+ const room=activeRoom(),box=boxesEngine.getBox(db,room?.id,st.insideBoxId),slot=box?.slots[st.insideSlot];
+ const sceneMode=box?(st.insideInspect&&slot?'cigar':'box'):'rack';
+ const namedBox=box?{...box,slots:box.slots.map(s=>s?{...s,name:findCigar(db.lots.find(l=>l.id===s.lotId)?.cigarId).name}:null)}:null;
+ window.CigarioInterior3D?.mount(document.getElementById('cigario-interior-stage'),{mode:sceneMode,zone:st.insideZone,boxes:boxesEngine.roomBoxes(db,room.id),box:namedBox,slot:slot?{...slot,name:findCigar(db.lots.find(l=>l.id===slot.lotId)?.cigarId).name}:null,finish:window.CigarioGrandStudio?.get(room.id)});
+ }
+ if((st.screen==='studio'&&st.cabinetPreviewMode==='live')&&window.CigarioDisplay?.get()?.threeD===true){
  const id=st.screen==='studio'?st.grandFinishHumidorId:st.activeHumidorId;
  const view=document.getElementById('grand-live-stage');if(view){const saved=st.cabinetViewState?.id===id?st.cabinetViewState.view:null;
  const mounted=window.CigarioCabinetLive?.mount(view,window.CigarioGrandStudio?.get(id),saved,{inventoryMode:st.screen==='humidor-room',inventory:st.screen==='humidor-room'?(roomSummary(id)?.lots||[]).map(x=>({tier:collectionSpaces.shelfById(activeRoom(),x.lot.shelfId)?.tier||null,format:x.lot.format,quantity:x.quantity,lotId:x.lot.id})):[]});
@@ -386,10 +387,26 @@ function validateBackup(raw){
  for(const ev of incoming.events){if(!ev||typeof ev.id!=='string'||eid.has(ev.id)||!lid.has(ev.lotId)||!Number.isSafeInteger(ev.delta)||!/^\d{4}-\d{2}-\d{2}$/.test(ev.date))throw new Error('Invalid stock event');eid.add(ev.id);totals[ev.lotId]+=ev.delta;}
  if(Object.values(totals).some(x=>x<0))throw new Error('Negative stock in backup');
  for(const rev of incoming.reviews){if(!rev||typeof rev.id!=='string'||rid.has(rev.id)||!lid.has(rev.lotId)||!catalog.some(c=>c.id===rev.cigarId)||!Number.isInteger(rev.rating)||rev.rating<1||rev.rating>5||typeof rev.text!=='string')throw new Error('Invalid journal entry');rid.add(rev.id);}
- return incoming;
+ return boxesEngine.normalize(incoming);
 }
 app.addEventListener('click',ev=>{
  const el=ev.target.closest('button');if(!el)return;
+ if(el.dataset.insideZone){st.insideZone=el.dataset.insideZone;st.insideBoxId=null;st.insideSlot=null;st.insideInspect=false;st.insidePicker=null;render();return;}
+ if(el.dataset.insideAddBox){try{const h=activeRoom(),tier=el.dataset.insideAddBox,n=(h.boxes||[]).length+1;
+  const b=boxesEngine.makeBox(db,h.id,'Box '+String(n).padStart(2,'0'),tier,uuid);if(!save())throw Error('Local storage unavailable');st.insideBoxId=b.id;st.insideSlot=null;st.insidePicker=null;st.insideZone=tier;st.insideInspect=false;render();}
+  catch(err){notify('Could not add box: '+String(err.message||err));}return;}
+ if(el.dataset.insideBox){const b=boxesEngine.getBox(db,st.activeHumidorId,el.dataset.insideBox);if(!b)return;st.insideBoxId=b.id;st.insideSlot=null;st.insideInspect=false;st.insidePicker=null;st.insideStyleBox=false;render();return;}
+ if(el.dataset.insideBack){if(el.dataset.insideBack==='cigar'){st.insideInspect=false;st.insideStyleCigar=false;}else{st.insideBoxId=null;st.insideSlot=null;st.insidePicker=null;st.insideInspect=false;}render();return;}
+ if(el.dataset.insideSlot!==undefined){const i=Number(el.dataset.insideSlot),b=boxesEngine.getBox(db,st.activeHumidorId,st.insideBoxId);if(!b||!Number.isInteger(i)||i<0||i>=20)return;
+  st.insideSlot=i;st.insideInspect=!!b.slots[i];st.insidePicker=b.slots[i]?null:i;st.insideStyleCigar=false;render();return;}
+ if(el.dataset.insideCancel){st.insidePicker=null;st.insideStyleBox=false;st.insideStyleCigar=false;st.insideRenameBox=false;render();return;}
+ if(el.dataset.insideRemoveBox){if(!window.confirm('Delete this empty cigar box? Inventory stock will not change.'))return;try{boxesEngine.removeBox(db,st.activeHumidorId,st.insideBoxId);if(!save())throw Error('Storage unavailable');st.insideBoxId=null;st.insideSlot=null;notify('Empty box deleted.');}catch(err){notify(String(err.message||err));}return;}
+ if(el.dataset.insideStyleBox){st.insideStyleBox=!st.insideStyleBox;st.insideRenameBox=false;render();return;}
+ if(el.dataset.insideRenameBox){st.insideRenameBox=!st.insideRenameBox;st.insideStyleBox=false;render();return;}
+ if(el.dataset.insideStyleCigar){st.insideStyleCigar=!st.insideStyleCigar;render();return;}
+ if(el.dataset.insideRemoveSlot!==undefined){if(!window.confirm('Remove this cigar from the 3D box position? Inventory stock will not change.'))return;
+  try{boxesEngine.release(db,st.activeHumidorId,st.insideBoxId,Number(el.dataset.insideRemoveSlot),uuid,TODAY);if(!save())throw Error('Local storage unavailable');st.insideInspect=false;st.insideSlot=null;notify('Display position cleared. Inventory remains unchanged.');}catch(err){notify(String(err.message||err));}return;}
+ if(el.dataset.insideAddInventory){st.selected=catalog[0]?.id||st.selected;nav('search');return;}
  if(el.dataset.collectionSwitch){
   const next=el.dataset.collectionSwitch;
   if(next==='demo'&&collectionMode==='personal'&&!window.confirm('Open a separate sample collection? Your personal holdings will remain saved and unchanged.'))return;
@@ -398,7 +415,7 @@ app.addEventListener('click',ev=>{
  }
  if(el.dataset.enterHumidor){
   if(!db.humidors.some(h=>h.id===el.dataset.enterHumidor))return;
-  st.activeHumidorId=el.dataset.enterHumidor;st.grandFinishHumidorId=st.activeHumidorId;st.roomView=el.dataset.enterView==='3d'?'3d':'library';st.roomTier='all';st.placingLotId='';st.showShelfForm=false;
+  st.activeHumidorId=el.dataset.enterHumidor;st.grandFinishHumidorId=st.activeHumidorId;st.roomView=el.dataset.enterView==='3d'?'3d':'library';st.roomTier='all';st.placingLotId='';st.showShelfForm=false;st.insideBoxId=null;st.insideSlot=null;st.insideInspect=false;st.insidePicker=null;st.insideZone='top';
   if(st.roomView==='3d')window.CigarioDisplay?.set('threeD',true);
   nav('humidor-room');return;
  }
@@ -488,6 +505,22 @@ app.addEventListener('touchstart',event=>{const page=event.target.closest?.('#jo
 app.addEventListener('touchend',event=>{if(!journalTouchStart||st.screen!=='journal'){journalTouchStart=null;return;}const x=event.changedTouches[0].clientX-journalTouchStart.x,y=event.changedTouches[0].clientY-journalTouchStart.y;journalTouchStart=null;if(Math.abs(x)>=65&&Math.abs(y)<48){const button=app.querySelector('[data-journal-turn="'+(x<0?'next':'prev')+'"]');if(button&&!button.disabled)button.click();}},{passive:true});
 app.addEventListener('submit',ev=>{
  const f=ev.target;ev.preventDefault();const form=new FormData(f),value=(key)=>String(form.get(key)??'').trim();
+ if(f.id==='interior-place-form'){
+  try{boxesEngine.occupy(db,st.activeHumidorId,st.insideBoxId,Number(st.insidePicker),value('lotId'),uuid,TODAY);if(!save())throw Error('Local storage unavailable');st.insideSlot=Number(st.insidePicker);st.insidePicker=null;st.insideInspect=true;notify('Cigar placed in 3D box. Inventory stock has not changed.');}
+  catch(err){notify('Position not saved: '+String(err.message||err));}return;
+ }
+ if(f.id==='interior-style-box-form'){
+  try{boxesEngine.setBoxStyle(db,st.activeHumidorId,st.insideBoxId,{wood:value('wood'),stain:value('stain'),lining:value('lining'),metal:value('metal'),sheen:Number(value('sheen')),monogram:value('monogram')});if(!save())throw Error('Local storage unavailable');st.insideStyleBox=false;notify('Cigar box finish saved.');}
+  catch(err){notify('Invalid box finish: '+String(err.message||err));}return;
+ }
+ if(f.id==='interior-rename-box-form'){
+  try{boxesEngine.renameBox(db,st.activeHumidorId,st.insideBoxId,value('boxName'));if(!save())throw Error('Local storage unavailable');st.insideRenameBox=false;notify('Cigar box renamed.');}
+  catch(err){notify('Invalid box name: '+String(err.message||err));}return;
+ }
+ if(f.id==='interior-style-cigar-form'){
+  try{boxesEngine.styleCigar(db,st.activeHumidorId,st.insideBoxId,Number(st.insideSlot),{label:value('label'),wrapper:value('wrapper'),band:value('band'),ink:value('ink')});if(!save())throw Error('Local storage unavailable');st.insideStyleCigar=false;notify('Personalized cigar band saved.');}
+  catch(err){notify('Invalid cigar styling: '+String(err.message||err));}return;
+ }
  if(f.id==='add-shelf-form'){
   try{collectionSpaces.addShelf(db,st.activeHumidorId,value('name'),value('tier'),uuid);if(!save())throw Error('Storage failure');st.showShelfForm=false;notify('Shelf added to this humidor.');}catch(err){notify(String(err.message||err));}return;
  }
@@ -505,7 +538,7 @@ app.addEventListener('submit',ev=>{
  }
  if(f.id==='humidor-form'){
   const name=value('name');if(name.length<2||name.length>50||db.humidors.some(h=>h.name.toLowerCase()===name.toLowerCase())){notify('Enter a unique humidor name (2–50 characters).');return;}
-  const newHumidor={id:uuid(),name,notes:value('notes'),shelves:[]};db.humidors.push(newHumidor);st.activeHumidorId=newHumidor.id;st.grandFinishHumidorId=newHumidor.id;st.roomView='library';st.showShelfForm=false;save();nav('humidor-room');notify('Humidor created. Set up shelves or add holdings to this library.');return;
+  const newHumidor={id:uuid(),name,notes:value('notes'),shelves:[],boxes:[]};db.humidors.push(newHumidor);st.activeHumidorId=newHumidor.id;st.grandFinishHumidorId=newHumidor.id;st.roomView='library';st.showShelfForm=false;save();nav('humidor-room');notify('Humidor created. Set up shelves or add holdings to this library.');return;
  }
  if(f.dataset.renameForm){const h=db.humidors.find(x=>x.id===f.dataset.renameForm),name=value('name');if(!h||name.length<2||name.length>50||db.humidors.some(x=>x.id!==h.id&&x.name.toLowerCase()===name.toLowerCase())){notify('A unique name is required.');return;}h.name=name;st.renameId='';save();notify('Humidor renamed.');return;}
  if(f.id==='edit-form'){

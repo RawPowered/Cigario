@@ -1,4 +1,4 @@
-# Cigario Atelier V0.8.5 — Grand Humidor Live Study
+# Cigario Atelier V0.8.6 — Grand Humidor Live Study
 
 Self-contained offline Windows/Android Gradle build kit with a protected 2D collection and an optional interactive WebGL cabinet study.
 
@@ -15,7 +15,7 @@ Self-contained offline Windows/Android Gradle build kit with a protected 2D coll
 1. Extract the full ZIP (including `source.zip`, `source-manifest.json`, `PROJECT/`, and the `.cmd` scripts).
 2. Install Android Studio / SDK platform 35, JDK 17+, and Node.js to execute source tests.
 3. Double-click `BUILD-APP.cmd`; the builder validates the source hashes and runs Gradle.
-4. Debug APK output: `APK-OUTPUT/Cigario-Atelier-0.8.5-85-debug.apk`.
+4. Debug APK output: `APK-OUTPUT/Cigario-Atelier-0.8.6-86-debug.apk`.
 5. `CONNECTED-TEST.cmd` can install to an attached test phone with USB debugging. Back up existing `.cigario` records before changing debug installs.
 
 ## Validation and limitations
@@ -28,10 +28,14 @@ See `docs/V083_LIVE_CABINET.md` for controls, regression tests, device checks an
 - Display actual inventory location counts separately; tap to filter the local collection without touching stock.
 - See `docs/V084_GALLERY_REFINEMENT.md` for quality gates.
 
-## V0.8.5 — Unified Library (new)
+## V0.8.6 — Unified Library (new)
 
 - My Collection now offers the normal Library and a gallery of 3D humidor entrances.
 - Opening a humidor creates one dedicated room with its own holdings, shelf setup, finish and 2D/3D switch. No separate inventory is created for 3D.
 - 3D uses bounded stock-driven boxes/cigar proxies mapped to explicitly assigned shelf levels. All record actions open the authoritative lot.
 - Empty private vault and isolated fictional sample vault are separate on fresh setup. Existing 0.8.4 records are never erased automatically.
 - See `docs/V085_LIVING_LIBRARY.md` for full state, migration and device gates.
+
+## V0.8.6 — First-person cigar box library
+
+The selected humidor 3D Library no longer rotates the exterior cabinet. You look into a fixed interior gallery, select one of up to 30 individual cigar boxes (10 per gallery level), and inspect the 20 positions within each box. Each empty slot shows a clickable +, backed only by actual local stock. Boxes and cigar bands have optional custom finishes and names; slot labels appear on the 3D model. The stock ledger and normal 2D Library remain authoritative and function offline. The existing external Grand Studio is distinct and still experimental. See `docs/V086_FIRST_PERSON_BOX_LIBRARY.md` for capacity limits, demo isolation, backup compatibility and device release gates.

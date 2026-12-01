@@ -1,20 +1,22 @@
-CIGARIO ATELIER V0.8.5 -- LIVING LIBRARY DEVICE TEST CHECKLIST
+CIGARIO ATELIER V0.8.6 — FIRST-PERSON BOX LIBRARY DEVICE GATES
 
-[ ] Export a verified .cigario backup BEFORE installing the new debug APK.
-[ ] Verify debug application ID/signature matches old install; never uninstall a data-bearing old app before backing it up.
-[ ] Age declaration -> fresh setup -> Start My Collection: one empty private humidor and zero cigars.
-[ ] Sample Collection is offered explicitly; it contains clearly fictional records and never mixes with private records.
-[ ] Switch back and forth, including after full app restart: counts, shelf layouts and cabinet finishes remain separate.
-[ ] Import pre-V0.8.5 backup: original lots, events, journal, and notes still present; ambiguous free-text positions remain Unplaced.
-[ ] My Collection has Library/3D switch; every humidor card opens its own Library or interactive cabinet.
-[ ] Within a humidor, Library/3D toggle preserves humidor ID, stock totals, filters and camera focus.
-[ ] Define upper/middle/lower shelf; place and move full/partial lots; validate child lot and journal transfer events.
-[ ] Select 3D shelf level and a stored cigar; exact lot detail, quantity, history and consume actions match Library.
-[ ] No decorative cigar objects represent user inventory. Cabinet proxies appear only for active placed lots.
-[ ] Leave 3D, return to same humidor, and verify camera/hinge state. Check Android Back navigation.
-[ ] Verify new shelf layout and saved finishes survive .cigario round trip and device restart.
-[ ] Test WebGL unavailable/context lost: fallback concept + functional 2D room, no dead action buttons.
-[ ] Test dark/light and reduced-motion, landscape, 360x740, 390x844 and 430x932 screens.
-[ ] Check 30 repeated 2D/3D mode switches, battery/thermals/FPS, device logcat, no unexpected network requests.
+[ ] Export an independently verified `.cigario` collection before installing a debug APK.
+[ ] Confirm the debug signature supports in-place upgrade; never uninstall data without a backup.
+[ ] Existing V0.8.5 personal inventory and shelf labels load unchanged with zero boxes.
+[ ] 3D Library is a fixed first-person interior. No exterior cabinet rotation, even with swipe and keyboard.
+[ ] Select upper, middle, lower levels. Each has 10 cigar-box positions, max 30 per humidor.
+[ ] Tap + in an empty box position: it creates a default box without changing stock.
+[ ] Open the box: exactly twenty positions are visible, including a + button for every empty one.
+[ ] Tap empty cigar slot -> select a recorded lot; cannot place more cigars than actual stock.
+[ ] Inspect occupied slot -> band name rendered on the 3D cigar; view correct lot and journal.
+[ ] Customize box wood/stain/lining/hardware/monogram, optionally, and restore after relaunch.
+[ ] Customize one cigar wrapper/band colors/name. Verify other cigars retain their own style.
+[ ] Consume/transfer a displayed cigar; stale slot is removed with zero-delta audit event.
+[ ] Export encrypted + plaintext .cigario, import on clean installation; all box positions/styles restored.
+[ ] Verify Demo collection remains separate from private collection across relaunch/restore.
+[ ] Test with WebGL disabled/context lost; full 20-slot buttons and Library still work.
+[ ] Test Android Back, portrait/landscape, 320x720, 390x844, 430x932, large fonts and reduced motion.
+[ ] Inspect touch sizes, lighting, box depth and actual 3D name legibility on physical Android hardware.
+[ ] Measure FPS, GPU memory, thermals, and repeat 30 room transitions with no orphaned resources.
 
-AUTOMATED NODE/CI CHECKS DO NOT CERTIFY REAL GPU QUALITY. This is an experimental renderer; the final photorealistic GLB remains gated.
+Automated tests do NOT certify physical WebGL rendering. The photorealistic GLB/PBR quality gate is still open.

@@ -16,3 +16,5 @@ The app id app.cigario.atelier.dev is intentionally distinct from prior experime
 V0.8.5 source: opt-in refined gallery cabinet; see docs/V084_GALLERY_REFINEMENT.md.
 
 V0.8.5 source: dedicated humidor libraries, shared 2D/3D inventory, explicit shelf assignment and isolated demo. See docs/V085_LIVING_LIBRARY.md.
+
+V0.8.6: Stationary first-person humidor interior, up to 30 configurable cigar boxes per humidor, 20 slot controls per box, label textures for each cigar, never creating stock. See docs/V086_FIRST_PERSON_BOX_LIBRARY.md.

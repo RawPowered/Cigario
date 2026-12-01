@@ -2,6 +2,8 @@
 const fs=require('node:fs');const vm=require('node:vm');const path=require('node:path');const crypto=require('node:crypto');const assert=require('node:assert/strict');
 const appCode=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
 const spacesCode=fs.readFileSync(path.join(__dirname,'../experience/collection-spaces.js'),'utf8');
+const boxCode=fs.readFileSync(path.join(__dirname,'../experience/cigar-boxes.js'),'utf8');
+const uiCode=fs.readFileSync(path.join(__dirname,'../experience/interior-ui.js'),'utf8');
 const fixture={window:{}};vm.runInNewContext(spacesCode,fixture);const sample=fixture.window.CigarioCollectionSpaces.demo();
 const contractCode=fs.readFileSync(path.join(__dirname,'../integration/contract.js'),'utf8');
 const clientCode=fs.readFileSync(path.join(__dirname,'../integration/client.js'),'utf8');
@@ -18,6 +20,7 @@ function boot(initial){
  vm.runInContext(contractCode,ctx,{filename:'contract.js'});
  vm.runInContext(clientCode,ctx,{filename:'client.js'});
  vm.runInContext(spacesCode,ctx,{filename:'collection-spaces.js'});
+ vm.runInContext(boxCode,ctx,{filename:'cigar-boxes.js'});vm.runInContext(uiCode,ctx,{filename:'interior-ui.js'});
  vm.runInContext(appCode,ctx,{filename:'app.js'});
  return {storage,ctx,root,eval:(exp)=>vm.runInContext(exp,ctx),click:(dataset)=>listeners.click({target:{closest:()=>({dataset})}}),submit:(id,fields)=>listeners.submit({target:{id,fields,dataset:{}},preventDefault(){}}),network:()=>networkCalls};
 }

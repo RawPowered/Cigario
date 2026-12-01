@@ -4,6 +4,8 @@ const WEB=path.resolve(__dirname,'../app/src/main/assets/web');
 const source=fs.readFileSync(path.join(WEB,'experience/collection-spaces.js'),'utf8');
 const appSource=fs.readFileSync(path.join(WEB,'app.js'),'utf8');
 const sceneSource=fs.readFileSync(path.join(WEB,'experience/grand-live.js'),'utf8');
+const boxCode=fs.readFileSync(path.join(WEB,'experience/cigar-boxes.js'),'utf8');
+const uiCode=fs.readFileSync(path.join(WEB,'experience/interior-ui.js'),'utf8');
 let checks=0;function check(name,ok){assert.ok(ok,name);checks++;}
 function createSpaces(){const window={};vm.runInNewContext(source,{window,Math,Array,Number,Object,Set,Error});return window.CigarioCollectionSpaces;}
 const spaces=createSpaces();
@@ -59,7 +61,7 @@ function boot(initial={}){
  const store={getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,String(v))};
  const window={scrollTo(){},confirm(){return true;},localStorage:store};
  const root={window,localStorage:store,document:{getElementById:id=>id==='app'?app:null,querySelectorAll:()=>[]},Intl,Date,Number,Array,String,Object,Set,JSON,Math,Error,FormData:class{constructor(form){this.map=form.fields;}get(n){return this.map[n]??null;}},setTimeout(){}};
- vm.createContext(root);vm.runInContext(source,root,{filename:'collection-spaces.js'});vm.runInContext(appSource,root,{filename:'app.js'});
+ vm.createContext(root);vm.runInContext(source,root,{filename:'collection-spaces.js'});vm.runInContext(boxCode,root,{filename:'cigar-boxes.js'});vm.runInContext(uiCode,root,{filename:'interior-ui.js'});vm.runInContext(appSource,root,{filename:'app.js'});
  return {map,app,ctx:root,click:data=>callbacks.click({target:{closest:()=>({dataset:data})}}),submit:(id,fields)=>callbacks.submit({target:{id,fields,dataset:{}},preventDefault(){}}),read:expr=>vm.runInContext(expr,root)};
 }
 const fresh=boot({'cigario-age-21':'yes'});

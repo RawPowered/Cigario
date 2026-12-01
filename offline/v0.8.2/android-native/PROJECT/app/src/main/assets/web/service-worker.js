@@ -1,5 +1,5 @@
-/* Cigario offline PWA v0.8.5. Only bundled same-origin GET resources. */
-const CACHE='cigario-atelier-static-v085-living-library';
+/* Cigario offline PWA v0.8.6. Only bundled same-origin GET resources. */
+const CACHE='cigario-atelier-static-v086-first-person';
 const ASSETS=[
   "./",
   "./index.html",
@@ -52,6 +52,10 @@ const ASSETS=[
   "./experience/grand-live.css",
   "./experience/collection-spaces.css",
   "./experience/collection-spaces.js",
+  "./experience/cigar-boxes.js",
+  "./experience/interior-ui.js",
+  "./experience/interior-first-person.js",
+  "./experience/interior-first-person.css",
   "./assets/grand-humidor-earth-concept.webp",
   "./assets/grand-humidor-leather-black-concept.webp",
   "./assets/grand-humidor-marble-white-concept.webp",
