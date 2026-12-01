@@ -1,4 +1,4 @@
-name: Cigario V084 Grand Humidor Android validation
+name: Cigario V085 Living Library Android validation
 
 on:
   pull_request:
@@ -47,6 +47,10 @@ jobs:
         run: |
           node --check app/src/main/assets/web/app.js
           node --check app/src/main/assets/web/experience/grand-studio.js
+          node --check app/src/main/assets/web/experience/collection-spaces.js
+          node qa/test_collection_v085.cjs
+          node app/src/main/assets/web/qa/test_backend_contract.cjs
+          node tools/asset-gate.cjs --self-test
           node qa/test_grand_v082.cjs
           node qa/test_grand_vault_v082.cjs
           node qa/test_wood_finishes_v082.cjs
@@ -54,7 +58,7 @@ jobs:
           node --check app/src/main/assets/web/experience/grand-studio.js
           node qa/test_live_v083.cjs
           node qa/test_display_optin_v083.cjs
-          node qa/test_gallery_v084.cjs
+          node qa/test_gallery_v085.cjs
           node app/src/main/assets/web/qa/test_portable_v081.cjs
           node app/src/main/assets/web/android/test_offline_logic.cjs
       - name: Android debug APK
@@ -63,18 +67,18 @@ jobs:
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: gradle --no-daemon --stacktrace :app:assembleDebug
       - name: Package complete Windows build kit
-        run: python3 ../package_source.py "$RUNNER_TEMP/Cigario-Atelier-v084-Grand-Humidor-Windows-Source.zip"
+        run: python3 ../package_source.py "$RUNNER_TEMP/Cigario-Atelier-v085-Grand-Humidor-Windows-Source.zip"
       - name: Upload Windows source kit
         uses: actions/upload-artifact@v4
         with:
-          name: Cigario-Atelier-v084-grand-humidor-source
-          path: ${{ runner.temp }}/Cigario-Atelier-v084-Grand-Humidor-Windows-Source.zip
+          name: Cigario-Atelier-v085-grand-humidor-source
+          path: ${{ runner.temp }}/Cigario-Atelier-v085-Grand-Humidor-Windows-Source.zip
           if-no-files-found: error
           retention-days: 14
       - name: Upload Android debug artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Cigario-Atelier-v084-grand-humidor-debug
+          name: Cigario-Atelier-v085-grand-humidor-debug
           path: offline/v0.8.2/android-native/PROJECT/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
