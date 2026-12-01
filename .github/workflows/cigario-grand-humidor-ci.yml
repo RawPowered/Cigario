@@ -58,7 +58,7 @@ jobs:
           node --check app/src/main/assets/web/experience/grand-studio.js
           node qa/test_live_v083.cjs
           node qa/test_display_optin_v083.cjs
-          node qa/test_gallery_v085.cjs
+          node qa/test_gallery_v084.cjs
           node app/src/main/assets/web/qa/test_portable_v081.cjs
           node app/src/main/assets/web/android/test_offline_logic.cjs
       - name: Android debug APK
